@@ -1,6 +1,6 @@
 // Coordonnées (a-h, 1-8) et pièces ne se chevauchent jamais : pour chacune des 16 coordonnées et chacune des 12 pièces
 // du jeu (qu'elle soit sur la case ou non), on dessine la pièce dans un canvas à sa place dans la case et on compte ses
-// pixels opaques sous le texte (boîte de la ligne de texte, plus large que les glyphes).
+// pixels opaques sous le repère (boîtes du texte et de son fond).
 // 3 jeux de pièces × 5 écrans (iPhone SE, iPhone 13 portrait et paysage, iPad paysage et portrait) × côté Blancs et Noirs.
 const { chromium, devices } = require('playwright');
 const OUT = process.argv[2];
@@ -31,6 +31,7 @@ async function overlaps(p, set) {
     };
     const out = [];
     let checked = 0;
+    let minFont = Infinity;
     // Aucune coordonnée rognée par les coins arrondis de l'échiquier.
     let boardEl = document.querySelector('[data-square]');
     while (boardEl && parseFloat(getComputedStyle(boardEl).borderTopLeftRadius) === 0) boardEl = boardEl.parentElement;
@@ -53,7 +54,12 @@ async function overlaps(p, set) {
       const ir = { left: sr.left + g.x, top: sr.top + g.y, right: sr.left + g.x + g.w, bottom: sr.top + g.y + g.h };
       for (const l of labels) {
         const range = document.createRange(); range.selectNodeContents(l);
-        const lr = range.getBoundingClientRect();
+        const text = range.getBoundingClientRect(), backing = l.getBoundingClientRect();
+        const lr = {
+          left: Math.min(text.left, backing.left), right: Math.max(text.right, backing.right),
+          top: Math.min(text.top, backing.top), bottom: Math.max(text.bottom, backing.bottom),
+        };
+        minFont = Math.min(minFont, parseFloat(getComputedStyle(l).fontSize));
         if (![[lr.left, lr.top], [lr.right, lr.top], [lr.left, lr.bottom], [lr.right, lr.bottom]].every(([x, y]) => inside(x, y))) clipped.push(sq.dataset.square + ':' + l.textContent);
         const x0 = Math.max(lr.left, ir.left), x1 = Math.min(lr.right, ir.right);
         const y0 = Math.max(lr.top, ir.top), y1 = Math.min(lr.bottom, ir.bottom);
@@ -67,7 +73,7 @@ async function overlaps(p, set) {
         }
       }
     }
-    return { checked, out, clipped, rad, set: base.includes('/' + set + '/'), pct: Math.round((100 * rel.w) / sqRef.width) };
+    return { checked, out, clipped, rad, minFont, boardWidth: br.width, set: base.includes('/' + set + '/'), pct: Math.round((100 * rel.w) / sqRef.width) };
   }, set);
 }
 
@@ -97,8 +103,9 @@ async function overlaps(p, set) {
         })));
         assert(off < 0.5, `${dname}, ${set}, côté ${side} : pièces centrées dans leur case (écart max ${off.toFixed(2)} px)`);
         const r = await overlaps(p, set);
-        assert(r.set && r.checked === 16 * 12 && r.out.length === 0 && r.clipped.length === 0 && r.rad > 0,
-          `${dname}, ${set}, côté ${side} : pièces à ${r.pct} % de la case, 12 pièces × 16 coordonnées, aucun chevauchement, aucune coordonnée rognée par l’arrondi (${r.rad} px) ${r.out.slice(0, 6).join(', ')} ${r.clipped.join(', ')}`);
+        const minimum = r.boardWidth <= 280 ? 10 : 11;
+        assert(r.set && r.checked === 16 * 12 && r.out.length === 0 && r.clipped.length === 0 && r.rad > 0 && r.minFont >= minimum,
+          `${dname}, ${set}, côté ${side} : pièces à ${r.pct} % de la case, 12 pièces × 16 coordonnées (≥ ${r.minFont} px), aucun chevauchement, aucun rognage (${r.rad} px) ${r.out.slice(0, 6).join(', ')} ${r.clipped.join(', ')}`);
         if (dname === 'iPad paysage' && side === 'Blancs') {
           const box = await p.locator('[data-square="a1"]').boundingBox();
           await p.screenshot({ path: `${OUT}/coords-${set}.png`, clip: { x: box.x, y: box.y - 3 * box.height, width: 4 * box.width, height: 4 * box.height } });

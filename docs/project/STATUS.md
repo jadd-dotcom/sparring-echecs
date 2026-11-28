@@ -23,6 +23,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P1-02 | Revue du brief non validé et rétablissement des règles | `REVUE-BRIEF-CLOTURE.md`, D-011, D-012, R-09 ; PR #41. |
 | P1-03 | Audit design et ergonomie (Codex) | `docs/design/UX-AUDIT.md` ; PR #42. |
 | P2-01 | Onglet Lignes lisible et utilisable (Codex) | PR #43, vérifiée sur l'iPad du propriétaire. |
+| P2-02 | Export clair sur iPad (Claude Code) | PR #44, vérifiée sur l’iPad du propriétaire. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -36,13 +37,11 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-02 — Export de sauvegarde clair sur iPad : feuille de partage du système quand le navigateur sait partager un
-fichier (sinon téléchargement), « Export annulé » sans mise à jour de la dernière sauvegarde, message exact, nom de
-fichier avec l'heure. PR « P2-02 : export clair sur iPad », soumise à validation.
+P2-03 — Contrastes et cibles tactiles. Corrections de présentation en attente de validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-02 par le directeur de projet, puis vérification de l'export sur l'iPad du propriétaire après
-publication (Safari, PWA installée). Décision sur la suite des PR #35 à #40.
+Validation de P2-03 par le directeur de projet, puis vérification de la lisibilité et des cibles sur l’iPad du
+propriétaire après publication. Travail des PR #35 à #40 conservé (D-011).
