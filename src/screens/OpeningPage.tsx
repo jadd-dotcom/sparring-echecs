@@ -176,27 +176,35 @@ function LinesTab({ o, ordered, lp, cs }: { o: Opening; ordered: string[][]; lp:
     );
   };
   return (
-    <>
+    <div className="opening-lines">
       <div className="segmented filters" role="radiogroup" aria-label="Filtre">
         {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (
           <button key={f} role="radio" aria-checked={filter === f} className={filter === f ? 'on' : ''} onClick={() => setFilter(f)}>{FILTER_LABEL[f]}</button>
         ))}
       </div>
-      <p className="muted small">{shown.length} ligne{shown.length > 1 ? 's' : ''} · groupées par carrefours (son coup → mon coup). <button className="ghost small" onClick={() => setSel(new Set(shown.map(lineKey)))}>Tout cocher</button>{sel.size > 0 && <button className="ghost small" onClick={() => setSel(new Set())}>Tout décocher</button>}</p>
-      <ul className="line-list">{tree.root.map(row)}</ul>
-      <ul className="cross-tree top">{tree.nodes.map(node)}</ul>
+      <p className="muted small">
+        <span>{shown.length} ligne{shown.length > 1 ? 's' : ''} · groupées par carrefours (son coup → mon coup).</span>
+        <button className="ghost small" onClick={() => setSel(new Set(shown.map(lineKey)))}>Tout cocher</button>
+        {sel.size > 0 && <button className="ghost small" onClick={() => setSel(new Set())}>Tout décocher</button>}
+      </p>
+      <div className="opening-lines-list">
+        <ul className="line-list">{tree.root.map(row)}</ul>
+        <ul className="cross-tree top">{tree.nodes.map(node)}</ul>
+      </div>
       <div className="train-bar" data-testid="train-bar">
+        <div className="train-options">
+          <label className="unrated-toggle"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> En boucle</label>
+          <label className="unrated-toggle"><input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} data-testid="both-toggle" /> Les deux camps</label>
+          <label className="unrated-toggle"><input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} data-testid="shuffle-toggle" /> Mélanger</label>
+        </div>
         <div className="segmented" role="radiogroup" aria-label="Départ">
           <button role="radio" aria-checked={start === 'carrefour'} className={start === 'carrefour' ? 'on' : ''} onClick={() => setStart('carrefour')}>Départ au carrefour</button>
           <button role="radio" aria-checked={start === 'first'} className={start === 'first' ? 'on' : ''} onClick={() => setStart('first')}>Au 1er coup</button>
         </div>
-        <label className="unrated-toggle"><input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} /> En boucle</label>
-        <label className="unrated-toggle both-toggle"><input type="checkbox" checked={both} onChange={(e) => setBoth(e.target.checked)} data-testid="both-toggle" /> Les deux camps</label>
-        <label className="unrated-toggle"><input type="checkbox" checked={shuffle} onChange={(e) => setShuffle(e.target.checked)} data-testid="shuffle-toggle" /> Mélanger</label>
         <button className="primary main-action" disabled={!sel.size} onClick={() => train(ordered.map(lineKey).filter((k) => sel.has(k)), { start, loop })} data-testid="train-sel">
           Entraîner la sélection ({sel.size})</button>
       </div>
-    </>
+    </div>
   );
 }
 

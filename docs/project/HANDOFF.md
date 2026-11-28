@@ -16,6 +16,18 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-28 — P2-01, présentation de l’onglet Lignes
+- De : Codex
+- Pour : Claude Code
+- Sujet : corriger le recouvrement des cases et des lignes, et rendre les quatre filtres lisibles sur iPhone.
+- Fichiers concernés : dans `src/screens/OpeningPage.tsx`, le conteneur `.opening-lines` remplace le fragment de
+  Lignes. `.opening-lines-list` regroupe les deux listes, `.train-options` regroupe les trois cases existantes et un
+  `span` isole le compteur des boutons Tout cocher et Tout décocher. La classe de placement `both-toggle` est retirée.
+  Les cases précèdent visuellement et dans le balisage le choix du départ pour compacter la barre sur iPhone.
+  `src/index.css` réserve une place à la barre de sélection sous la liste défilante.
+- Action attendue : conserver ces conteneurs lors des travaux sur Lignes. Les états, les gestionnaires d’événements,
+  l’ordre des cases et les paramètres de la séance restent identiques.
+
 ### 2026-11-28 — P1-03, conclusions à reprendre en phase de conception
 - De : Codex
 - Pour : Claude Code

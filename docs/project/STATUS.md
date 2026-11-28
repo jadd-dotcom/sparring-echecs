@@ -3,7 +3,8 @@
 Mis à jour le 28/11/2026.
 
 ## Phase en cours
-Phase 1 — Double audit : en cours. Audits technique et pédagogique (P1-01) et design et ergonomie (P1-03) rendus.
+Phase 2A — Réparations : en cours. La phase 1 est close. Les audits P1-01 et P1-03 ont été intégrés à `main`
+(PR #34 et #42). La phase 2B sera consacrée à la conception.
 
 ## Incident
 Un « brief de clôture » (6 étapes, sans identifiant) a été exécuté le 28/11/2026 alors qu'il ne venait pas du directeur
@@ -32,11 +33,13 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P1-03 — Audit design et ergonomie : [rapport rendu](../design/UX-AUDIT.md), en attente de validation du directeur de projet.
+P2-01 — Onglet Lignes lisible et utilisable : cibles distinctes pour En boucle et Mélanger, quatre filtres lisibles
+sur iPhone et liste défilante au-dessus de la barre de sélection. Correction soumise à validation.
 P1-02 a été intégrée à `main` par la PR #41 (commit de fusion `9b29831`).
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P1-03 par le directeur de projet et vérifications du propriétaire sur iPad ([audit UX, § 11](../design/UX-AUDIT.md#11-vérifications-à-faire-par-le-propriétaire-sur-son-ipad) et [revue, § 6](REVUE-BRIEF-CLOTURE.md#6-à-vérifier-sur-lipad-propriétaire)). Décision sur la suite des PR #35 à #40.
+Validation de P2-01 par le directeur de projet, puis vérification de l’onglet Lignes sur l’iPad du propriétaire après
+publication. Décision sur la suite des PR #35 à #40.
