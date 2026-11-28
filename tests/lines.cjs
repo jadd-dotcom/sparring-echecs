@@ -9,8 +9,41 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
 const MAIN = ['d4', 'd5', 'Bf4', 'Nf6', 'e3', 'c5', 'c3', 'Nc6', 'Nd2', 'e6', 'Ngf3', 'Bd6', 'Bg3', 'O-O', 'Bd3', 'b6', 'Ne5', 'Bb7', 'f4'];
 const E6 = ['d4', 'e6', 'Bf4', 'c5', 'e3', 'd5', 'Nf3', 'Nf6', 'c3', 'Nc6', 'Nbd2', 'Nh5', 'Bg3', 'Nxg3', 'hxg3', 'Qb6', 'Qc2', 'g6', 'Bd3', 'Bd7'];
 
+async function verifyLineOptions(browser) {
+  for (const [width, height] of [[820, 1180], [1180, 820], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    try {
+      const page = await ctx.newPage();
+      await page.goto(URL + '#/opening/english/lignes');
+      const bar = page.getByTestId('train-bar');
+      await bar.waitFor();
+      const loop = page.getByRole('checkbox', { name: 'En boucle', exact: true });
+      const shuffle = page.getByRole('checkbox', { name: 'Mélanger', exact: true });
+      const loopLabel = bar.locator('label').filter({ has: loop });
+      const shuffleLabel = bar.locator('label').filter({ has: shuffle });
+      const a = await loopLabel.boundingBox();
+      const b = await shuffleLabel.boundingBox();
+      const size = `${width}×${height}`;
+      assert(a && b && a.height >= 44 && b.height >= 44, `${size} : les deux libellés offrent une cible d’au moins 44 px de haut`);
+      assert(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y,
+        `${size} : « En boucle » et « Mélanger » ne se recouvrent pas`);
+      await loopLabel.tap();
+      assert(await loop.isChecked() && !(await shuffle.isChecked()), `${size} : « En boucle » seule`);
+      await shuffleLabel.tap();
+      assert(await loop.isChecked() && await shuffle.isChecked(), `${size} : les deux cases cochées`);
+      await loopLabel.tap();
+      assert(!(await loop.isChecked()) && await shuffle.isChecked(), `${size} : « Mélanger » seule`);
+      await shuffleLabel.tap();
+      assert(!(await loop.isChecked()) && !(await shuffle.isChecked()), `${size} : les deux cases décochées`);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
+  await verifyLineOptions(b);
   const ctx = await b.newContext({ ...devices['iPad (gen 7) landscape'], deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errors = [];
