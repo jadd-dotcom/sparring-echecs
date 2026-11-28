@@ -111,5 +111,52 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   const expected = 1200 - 80 / (1 + Math.pow(10, (1250 - 1200) / 400));
   assert(Math.abs(pr.rating - expected) < 0.01, `défaite → ${pr.rating.toFixed(1)} (K = 80 malgré 26 parties jouées)`);
   assert(errors.length === 0, 'aucune erreur JS ' + errors.join(' | '));
+
+  // Export (P2-02) : sans partage → téléchargement ; partage simulé abouti, fermé, ou en erreur (repli).
+  const backupAt = (q) => q.evaluate(() => window.__db.meta.get('lastBackupAt').then((m) => m?.value ?? null));
+  const exportCtx = async (share) => {
+    const c = await b.newContext({ ...devices['iPad (gen 7) landscape'], deviceScaleFactor: 1, acceptDownloads: true });
+    if (share) {
+      await c.addInitScript((mode) => {
+        window.__shared = [];
+        navigator.canShare = (d) => !!(d && d.files && d.files.length);
+        navigator.share = async (d) => {
+          window.__shared.push({ name: d.files[0].name, type: d.files[0].type, text: await d.files[0].text() });
+          if (mode === 'abort') throw new DOMException('Share canceled', 'AbortError');
+          if (mode === 'error') throw new DOMException('No user activation', 'NotAllowedError');
+        };
+      }, share);
+    }
+    const q = await c.newPage();
+    q.on('pageerror', (e) => errors.push(e.message));
+    await q.goto(URL + '#/settings');
+    await q.getByRole('button', { name: 'Exporter (JSON)' }).waitFor();
+    await q.evaluate(() => window.__db.meta.put({ key: 'lastBackupAt', value: 1000 }));
+    return { c, q };
+  };
+  const NAME = /^sparring-echecs-\d{4}-\d{2}-\d{2}-\d{4}\.json$/;
+  let e = await exportCtx(null);
+  const hasShare = await e.q.evaluate(() => typeof navigator.canShare === 'function' && typeof navigator.share === 'function');
+  const [dl] = await Promise.all([e.q.waitForEvent('download'), e.q.getByRole('button', { name: 'Exporter (JSON)' }).tap()]);
+  await e.q.getByText(/^Téléchargement du fichier sparring-echecs-.* demandé \(\d+ parties, \d+ cartes\)/).waitFor();
+  assert(!hasShare && NAME.test(dl.suggestedFilename()) && (await backupAt(e.q)) !== 1000, `sans partage : téléchargement ${dl.suggestedFilename()}, message exact, dernière sauvegarde mise à jour`);
+  await e.c.close();
+  e = await exportCtx('ok');
+  await e.q.getByRole('button', { name: 'Exporter (JSON)' }).tap();
+  await e.q.getByText(/choisis « Enregistrer dans Fichiers »/).waitFor();
+  const sh = await e.q.evaluate(() => window.__shared);
+  assert(sh.length === 1 && NAME.test(sh[0].name) && sh[0].type === 'application/json' && JSON.parse(sh[0].text).version === 3 && (await backupAt(e.q)) !== 1000, `partage abouti : ${sh[0]?.name} (JSON v3), rappel « Enregistrer dans Fichiers », dernière sauvegarde mise à jour`);
+  await e.c.close();
+  e = await exportCtx('abort');
+  await e.q.getByRole('button', { name: 'Exporter (JSON)' }).tap();
+  await e.q.getByText('Export annulé.', { exact: true }).waitFor();
+  assert((await e.q.evaluate(() => window.__shared.length)) === 1 && (await backupAt(e.q)) === 1000, 'feuille de partage fermée : « Export annulé. », dernière sauvegarde inchangée');
+  await e.c.close();
+  e = await exportCtx('error');
+  const [dl2] = await Promise.all([e.q.waitForEvent('download'), e.q.getByRole('button', { name: 'Exporter (JSON)' }).tap()]);
+  await e.q.getByText(/^Téléchargement du fichier .* demandé/).waitFor();
+  assert(NAME.test(dl2.suggestedFilename()) && (await backupAt(e.q)) !== 1000, 'erreur de partage (autre qu’une annulation) : repli sur le téléchargement');
+  await e.c.close();
+  assert(errors.length === 0, 'export : aucune erreur JS ' + errors.join(' | '));
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

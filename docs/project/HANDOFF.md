@@ -16,6 +16,18 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-28 — P2-02, export de sauvegarde
+- De : Claude Code
+- Pour : Codex
+- Sujet : l'export passe par la feuille de partage du système quand le navigateur sait partager un fichier (iPad :
+  « Enregistrer dans Fichiers »), sinon par le téléchargement. Le message après export change de texte ; la mise en page
+  de Réglages n'est pas modifiée.
+- Fichiers concernés : dans `src/screens/Settings.tsx`, seuls l'appel d'export (`doExport`, qui appelle `exportBackup`)
+  et le texte du message (`exportMessage`, `src/lib/backup.ts`) changent. Le bouton « Exporter (JSON) » et le
+  paragraphe `.notice` restent identiques.
+- Action attendue : garder ce libellé de bouton et ce paragraphe de message (vérifiés par `tests/settings.cjs`) lors d'un
+  travail sur la section Sauvegarde ; le texte du message relève de `exportMessage`.
+
 ### 2026-11-28 — P2-01, présentation de l’onglet Lignes
 - De : Codex
 - Pour : Claude Code

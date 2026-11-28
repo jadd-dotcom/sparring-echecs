@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getCurrent, getProfile, setProfile, type Profile } from '../db';
-import { downloadBackup, lastBackupAt, safeImport } from '../backupService';
+import { exportBackup, lastBackupAt, safeImport } from '../backupService';
 import { isStoragePersisted } from '../storage';
-import { backupAgeText } from '../lib/backup';
+import { backupAgeText, exportMessage } from '../lib/backup';
 import { colorModeOf, withManualRating, type ColorMode } from '../lib/profile';
 import { CALIBRATION_GAMES, K_CALIBRATION, RATING_MAX, RATING_MIN } from '../lib/rating';
 import { loadSoundSetting, playSound, setSoundEnabled } from '../sound';
@@ -61,9 +61,11 @@ export default function Settings() {
   }
 
   async function doExport() {
-    const r = await downloadBackup();
-    setBackupAt(r.at);
-    setMsg(`Exporté : ${r.games} parties, ${r.cards} cartes.`);
+    try {
+      const r = await exportBackup();
+      if (r.status !== 'cancelled') setBackupAt(r.at);
+      setMsg(exportMessage(r));
+    } catch (e) { setMsg('Erreur : ' + (e as Error).message); }
   }
   async function doImport(f: File | undefined) {
     if (!f) return;
