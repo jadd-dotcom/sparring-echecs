@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BACKUP_VERSION, BackupError, backupAgeText, backupReminderDue, daysSince, migrateBackup } from './backup';
+import { BACKUP_VERSION, BackupError, backupAgeText, backupFileName, backupReminderDue, daysSince, exportMessage, migrateBackup } from './backup';
 
 const base = { app: 'sparring-echecs', exportedAt: '2026-11-01T00:00:00Z', games: [], cards: [] };
 const DAY = 86_400_000;
@@ -57,5 +57,24 @@ describe('dernière sauvegarde', () => {
     expect(backupReminderDue(now - 15 * DAY, true, now)).toBe(true);
     expect(backupReminderDue(undefined, true, now)).toBe(true);
     expect(backupReminderDue(undefined, false, now)).toBe(false);
+  });
+});
+
+describe('export : nom du fichier et message', () => {
+  it('nom avec la date et l’heure locales (AAAA-MM-JJ-HHMM), deux exports du même jour différents', () => {
+    expect(backupFileName(new Date(2026, 0, 5, 7, 3))).toBe('sparring-echecs-2026-01-05-0703.json');
+    expect(backupFileName(new Date(2026, 10, 28, 23, 59))).toBe('sparring-echecs-2026-11-28-2359.json');
+    expect(backupFileName(new Date(2026, 10, 28, 9, 0))).not.toBe(backupFileName(new Date(2026, 10, 28, 9, 1)));
+  });
+  it('message exact : partage (rappel « Enregistrer dans Fichiers »), téléchargement demandé, annulation', () => {
+    const r = { games: 216, cards: 820, at: 1, fileName: 'sparring-echecs-2026-11-28-0905.json' };
+    const shared = exportMessage({ status: 'shared', ...r });
+    expect(shared).toContain('216 parties, 820 cartes');
+    expect(shared).toContain('« Enregistrer dans Fichiers »');
+    const dl = exportMessage({ status: 'downloaded', ...r });
+    expect(dl).toContain('216 parties, 820 cartes');
+    expect(dl).toContain('Téléchargement du fichier sparring-echecs-2026-11-28-0905.json demandé');
+    for (const m of [shared, dl]) expect(m).not.toMatch(/^Exporté|enregistré dans|est enregistré/);
+    expect(exportMessage({ status: 'cancelled' })).toBe('Export annulé.');
   });
 });

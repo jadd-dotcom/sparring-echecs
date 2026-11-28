@@ -20,6 +20,9 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P0-02 | Point de retour et contrôle avant fusion | Tag `v1.0-avant-refonte` sur `ad76851` ; lint, tests et build sur chaque PR ; PR #31. |
 | P0-03 | Règles de collaboration et mémoire commune | `AGENTS.md`, `CLAUDE.md`, `docs/project/` ; PR #32. |
 | P0-04 | Stabiliser le test lent et compléter les règles | D-007, D-008, R-08 ; PR #33. |
+| P1-02 | Revue du brief non validé et rétablissement des règles | `REVUE-BRIEF-CLOTURE.md`, D-011, D-012, R-09 ; PR #41. |
+| P1-03 | Audit design et ergonomie (Codex) | `docs/design/UX-AUDIT.md` ; PR #42. |
+| P2-01 | Onglet Lignes lisible et utilisable (Codex) | PR #43, vérifiée sur l'iPad du propriétaire. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -33,13 +36,13 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-01 — Onglet Lignes lisible et utilisable : cibles distinctes pour En boucle et Mélanger, quatre filtres lisibles
-sur iPhone et liste défilante au-dessus de la barre de sélection. Correction soumise à validation.
-P1-02 a été intégrée à `main` par la PR #41 (commit de fusion `9b29831`).
+P2-02 — Export de sauvegarde clair sur iPad : feuille de partage du système quand le navigateur sait partager un
+fichier (sinon téléchargement), « Export annulé » sans mise à jour de la dernière sauvegarde, message exact, nom de
+fichier avec l'heure. PR « P2-02 : export clair sur iPad », soumise à validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-01 par le directeur de projet, puis vérification de l’onglet Lignes sur l’iPad du propriétaire après
-publication. Décision sur la suite des PR #35 à #40.
+Validation de P2-02 par le directeur de projet, puis vérification de l'export sur l'iPad du propriétaire après
+publication (Safari, PWA installée). Décision sur la suite des PR #35 à #40.

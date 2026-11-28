@@ -53,6 +53,30 @@ export function migrateBackup(raw: unknown): Backup & { migratedFrom: number } {
   };
 }
 
+/** Nom du fichier d'export, à l'heure locale : sparring-echecs-AAAA-MM-JJ-HHMM.json (deux exports du même jour diffèrent). */
+export function backupFileName(d: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `sparring-echecs-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`;
+}
+
+/** Issue d'un export : feuille de partage menée à terme, téléchargement demandé, ou feuille de partage fermée. */
+export type ExportOutcome =
+  | { status: 'shared' | 'downloaded'; games: number; cards: number; at: number; fileName: string }
+  | { status: 'cancelled' };
+
+/**
+ * Message après un export. L'appli ne sait pas où le fichier a été rangé : elle dit seulement ce qu'elle a fait
+ * (fichier remis à la feuille de partage, ou téléchargement demandé).
+ */
+export function exportMessage(r: ExportOutcome): string {
+  if (r.status === 'cancelled') return 'Export annulé.';
+  const what = `${r.games} parties, ${r.cards} cartes`;
+  if (r.status === 'shared') {
+    return `Fichier ${r.fileName} transmis par la feuille de partage (${what}). Pour le garder sur l’appareil, choisis « Enregistrer dans Fichiers » dans cette feuille.`;
+  }
+  return `Téléchargement du fichier ${r.fileName} demandé (${what}). Vérifie qu’il figure dans tes téléchargements.`;
+}
+
 /** Jours entiers depuis la dernière sauvegarde (null : jamais). */
 export function daysSince(at: number | undefined, now = Date.now()): number | null {
   if (!at) return null;
