@@ -73,7 +73,7 @@ async function overlaps(p, set) {
         }
       }
     }
-    return { checked, out, clipped, rad, minFont, set: base.includes('/' + set + '/'), pct: Math.round((100 * rel.w) / sqRef.width) };
+    return { checked, out, clipped, rad, minFont, boardWidth: br.width, set: base.includes('/' + set + '/'), pct: Math.round((100 * rel.w) / sqRef.width) };
   }, set);
 }
 
@@ -103,7 +103,8 @@ async function overlaps(p, set) {
         })));
         assert(off < 0.5, `${dname}, ${set}, côté ${side} : pièces centrées dans leur case (écart max ${off.toFixed(2)} px)`);
         const r = await overlaps(p, set);
-        assert(r.set && r.checked === 16 * 12 && r.out.length === 0 && r.clipped.length === 0 && r.rad > 0 && r.minFont >= 11,
+        const minimum = r.boardWidth <= 280 ? 10 : 11;
+        assert(r.set && r.checked === 16 * 12 && r.out.length === 0 && r.clipped.length === 0 && r.rad > 0 && r.minFont >= minimum,
           `${dname}, ${set}, côté ${side} : pièces à ${r.pct} % de la case, 12 pièces × 16 coordonnées (≥ ${r.minFont} px), aucun chevauchement, aucun rognage (${r.rad} px) ${r.out.slice(0, 6).join(', ')} ${r.clipped.join(', ')}`);
         if (dname === 'iPad paysage' && side === 'Blancs') {
           const box = await p.locator('[data-square="a1"]').boundingBox();

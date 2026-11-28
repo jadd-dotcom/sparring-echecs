@@ -49,7 +49,8 @@ function piecesFor(set: PieceSet) {
 const HIDDEN_PIECES: Record<string, () => React.JSX.Element> = Object.fromEntries(CODES.map((c) => [c, () => <div className="piece-hidden" />]));
 const PROMO: [string, string][] = [['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], ['n', 'Cavalier']];
 const COORD: React.CSSProperties = {
-  fontSize: 'clamp(11px, 1.8cqw, 12px)', fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
+  fontSize: 'clamp(var(--notation-min-size, 11px), 1.8cqw, 12px)',
+  fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
   color: '#28351f', backgroundColor: LIGHT,
   userSelect: 'none', pointerEvents: 'none',
 };

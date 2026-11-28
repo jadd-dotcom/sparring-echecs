@@ -21,7 +21,8 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 - Pour : Claude Code
 - Sujet : renforcer la lisibilité des textes et des repères de l’échiquier, et agrandir les cibles des pastilles
   d’objectif et des filtres de Lignes.
-- Fichiers concernés : `src/Board.tsx` fixe les coordonnées à 11–12 px, opaques et sur fond clair. `src/index.css`
+- Fichiers concernés : `src/Board.tsx` fixe les coordonnées à 11–12 px (10 px sur les plateaux de 280 px ou moins),
+  opaques et sur fond clair. `src/index.css`
   agrandit la marge autour des pièces et règle les couleurs du libellé actif et des compteurs de la barre via les
   classes existantes de `src/TabBar.tsx`.
 - Action attendue : conserver le fond des coordonnées lors des changements de surlignage. Vérifier avec
