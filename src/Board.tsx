@@ -49,9 +49,9 @@ function piecesFor(set: PieceSet) {
 const HIDDEN_PIECES: Record<string, () => React.JSX.Element> = Object.fromEntries(CODES.map((c) => [c, () => <div className="piece-hidden" />]));
 const PROMO: [string, string][] = [['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], ['n', 'Cavalier']];
 const COORD: React.CSSProperties = {
-  // Taille proportionnelle à l'échiquier (cqw : .board-wrap est un conteneur) : ~15 % de la case.
-  fontSize: 'clamp(7px, 1.8cqw, 12px)', fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
-  opacity: 0.9, userSelect: 'none', pointerEvents: 'none',
+  fontSize: 'clamp(11px, 1.8cqw, 12px)', fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
+  color: '#28351f', backgroundColor: LIGHT,
+  userSelect: 'none', pointerEvents: 'none',
 };
 
 export default function Board({ fen, orientation, movable, onMove, arrows = [], highlight = {}, badges = {}, lastMove, onTap, hidePieces, onIllegal }: Props) {
@@ -135,10 +135,7 @@ export default function Board({ fen, orientation, movable, onMove, arrows = [], 
           pieces: hidePieces ? HIDDEN_PIECES : piecesFor(pieceSet),
           // Bords arrondis (l'ombre est sur .board-wrap).
           boardStyle: { display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', overflow: 'hidden', width: '100%', height: '100%', position: 'relative', borderRadius: 6 },
-          // Coordonnées discrètes, petites, tout au coin des cases du bord et au premier plan ; les pièces occupent
-          // 87 % de la case (.piece-img) : les deux ne se chevauchent pas (vérifié au pixel par tests/coords.cjs).
-          lightSquareNotationStyle: { color: DARK },
-          darkSquareNotationStyle: { color: LIGHT },
+          // Le fond opaque maintient le contraste des repères par-dessus les surlignages.
           alphaNotationStyle: { ...COORD, bottom: 0, right: 1 },
           numericNotationStyle: { ...COORD, top: 0, left: 1 },
           // Pièce saisie : un peu plus grande, avec une ombre.
