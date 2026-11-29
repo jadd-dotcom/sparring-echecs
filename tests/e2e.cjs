@@ -88,14 +88,27 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(g.analysis.length === Math.ceil(g.uci.length / 2), `analyse de ${g.analysis.length} coups en ${((Date.now() - t0) / 1000).toFixed(1)} s`);
   console.log('   classement :', JSON.stringify(g.counts), g.analysis.map((a) => `${a.san}:${a.drop.toFixed(0)}`).join(' '));
   const nCards = await p.evaluate(() => window.__db.cards.filter((c) => c.kind !== 'drill').count());
-  assert(nCards === g.counts.mistake + g.counts.blunder, `${nCards} carte(s) créée(s) = erreurs + gaffes`);
+  // P2-08 : une carte par gaffe, 3 au plus (avant : une par erreur ou gaffe).
+  const blunders = g.analysis.filter((a) => a.severity === 'blunder' && a.bestUci).length;
+  assert(nCards === Math.min(3, blunders), `${nCards} carte(s) créée(s) = gaffes, 3 au plus (${blunders} gaffe(s), ${g.counts.mistake} erreur(s) sans carte)`);
+  // Partie sans gaffe : une carte est créée à la main depuis la 1re erreur, pour tester quand même la révision.
+  let nRev = nCards;
+  const firstErr = g.analysis.find((a) => a.severity === 'mistake' && a.bestUci);
+  if (nRev === 0 && firstErr) {
+    const c = new Chess(g.startFen === 'startpos' ? undefined : g.startFen);
+    g.uci.slice(0, firstErr.ply).forEach((u) => c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }));
+    await p.evaluate(([gid, fen, a, color]) => window.__db.cards.add({ gameId: gid, source: 'app', fen, myColor: color, playedUci: a.uci, playedSan: a.san,
+      bestUci: a.bestUci, bestSan: a.bestSan, wpBefore: a.wpBefore, drop: a.drop, severity: a.severity, step: 0, due: '2000-01-01', createdAt: Date.now(), attempts: [] }),
+    [g.id, c.fen(), firstErr, g.myColor]);
+    nRev = 1;
+  }
   const errBtn = p.getByRole('button', { name: 'Erreur suivante' });
   await errBtn.tap();
   await p.waitForTimeout(400);
   await p.screenshot({ path: OUT + '/4-revue.png' });
 
   // Révision : on force l'échéance à aujourd'hui
-  if (nCards > 0) {
+  if (nRev > 0) {
     await p.evaluate(() => window.__db.cards.filter((c) => c.kind !== 'drill').modify({ due: '2000-01-01' }));
     await p.goto(URL);
     await p.getByTestId('step-revise').waitFor();
@@ -123,7 +136,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.goto(URL + '#/settings');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /Exporter/ }).tap()]);
   const json = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
-  assert(json.games.length === 1 && json.cards.filter((c) => c.kind !== 'drill').length === nCards && json.openings.length === 7 && json.openings.filter((o) => o.archived).length === 3, 'export JSON complet (parties, cartes, 7 ouvertures dont 3 archivées)');
+  assert(json.games.length === 1 && json.cards.filter((c) => c.kind !== 'drill').length === nRev && json.openings.length === 7 && json.openings.filter((o) => o.archived).length === 3, 'export JSON complet (parties, cartes, 7 ouvertures dont 3 archivées)');
 
   // Portrait
   await p.setViewportSize({ width: 768, height: 1024 });

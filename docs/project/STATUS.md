@@ -28,6 +28,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P2-04 | L’échiquier d’abord (Codex) | PR #46 fusionnée. Le propriétaire a validé le grand plateau en portrait. |
 | P2-05 | Écran de partie lisible (Codex) | PR #47, vérifiée sur l’iPad du propriétaire. |
 | P2-06 | Tests fiabilisés (Claude Code) | PR #48 ; 38 scripts `tests/*.cjs` réussis 3/3. |
+| P2-07 | Modèle de maîtrise, conception (Claude Code) | `docs/technical/MODELE-MAITRISE.md` ; PR #49 ; décisions D-013 à D-017. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -41,14 +42,14 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-07 — Conception du modèle de maîtrise : `docs/technical/MODELE-MAITRISE.md` (niveaux vu, réussi seul, retenu,
-appliqué en partie ; comparaison du moteur actuel et de FSRS par simulation ; données, indicateurs, missions de réalisation
-et 5 décisions pour le propriétaire). Aucun code modifié. PR « P2-07 : modèle de maîtrise (conception) », soumise à
-validation.
+P2-08 — File de révision (missions M2 et M4 du modèle de maîtrise, décision D-017) : à rang de priorité égal, les cartes
+devenues dues le plus récemment d'abord (Révision et drill d'une ouverture) ; après une partie, une carte seulement par
+gaffe, 3 au plus, la sécurité des pièces d'abord (D-013) ; 2 places par jour pour de nouvelles positions de répertoire,
+à tour de rôle entre les ouvertures (D-017). PR « P2-08 : file de révision », soumise à validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-07 par le directeur de projet ; réponses du propriétaire aux 5 décisions (§ 9 du document) ; puis missions
-de réalisation M1 à M4. Travail des PR #35 à #40 conservé (D-011).
+Validation de P2-08 par le directeur de projet, puis vérification sur l'iPad du propriétaire ; mission M3 (mise de côté des
+cartes très en retard, D-014). Travail des PR #35 à #40 conservé (D-011).

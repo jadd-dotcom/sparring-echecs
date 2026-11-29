@@ -5,6 +5,7 @@ import { classify, winPercent, type Eval } from './lib/winpct';
 import { newCard, dayKey } from './lib/srs';
 import { db, type Card, type Color, type EvalBarPoint, type Game, type MoveAnalysis, type PlyEval } from './db';
 import { classifyMove, evalBar } from './lib/moveClass';
+import { pickCardMoves } from './lib/mistakeCards';
 
 export const ANALYSIS_MS = 500;
 
@@ -110,10 +111,15 @@ export async function addErrorDetails(g: Pick<Game, 'startFen' | 'uci' | 'myColo
   return todo.length;
 }
 
-/** Remplace les cartes d'erreur d'une partie ; les autres cartes de la partie (« Lis la menace ») gardent leur progression. */
-export async function replaceMistakeCards(gameId: number, cards: Card[]) {
-  await db.cards.where('gameId').equals(gameId).filter((c) => (c.kind ?? 'mistake') === 'mistake').delete();
-  if (cards.length) await db.cards.bulkAdd(cards);
+/**
+ * Ajoute les cartes d'erreur d'une partie. Les cartes déjà présentes (erreur ou « Lis la menace ») ne sont ni supprimées ni
+ * modifiées ; une carte d'erreur déjà présente pour la même position et le même coup n'est pas recréée.
+ */
+export async function addMistakeCards(gameId: number, cards: Card[]) {
+  const existing = await db.cards.where('gameId').equals(gameId).filter((c) => (c.kind ?? 'mistake') === 'mistake').toArray();
+  const has = new Set(existing.map((c) => `${c.fen}|${c.playedUci}`));
+  const add = cards.filter((c) => !has.has(`${c.fen}|${c.playedUci}`));
+  if (add.length) await db.cards.bulkAdd(add);
 }
 
 /** Analyse une partie enregistrée, met à jour la base et crée les cartes. */
@@ -128,8 +134,9 @@ export async function analyseGame(gameId: number, onProgress?: (d: number, t: nu
   for (const a of analysis) if (a.severity !== 'ok') counts[a.severity]++;
   const { fens } = replay(g.startFen, g.uci);
   const today = dayKey();
-  const cards: Card[] = analysis
-    .filter((a) => (a.severity === 'mistake' || a.severity === 'blunder') && a.bestUci)
+  // Cartes : les gaffes seulement, 3 au plus, la sécurité des pièces d'abord (src/lib/mistakeCards.ts) ; les autres erreurs
+  // restent dans la revue de partie.
+  const cards: Card[] = pickCardMoves(analysis)
     .map((a) => ({
       gameId, source: g.source, fen: fens[a.ply], myColor: g.myColor,
       playedUci: a.uci, playedSan: a.san, bestUci: a.bestUci!, bestSan: a.bestSan ?? a.bestUci!,
@@ -138,7 +145,7 @@ export async function analyseGame(gameId: number, onProgress?: (d: number, t: nu
     }));
   await db.transaction('rw', db.games, db.cards, async () => {
     await db.games.update(gameId, { analysis, counts, plies, bars });
-    await replaceMistakeCards(gameId, cards);
+    await addMistakeCards(gameId, cards);
   });
   return (await db.games.get(gameId))!;
 }
