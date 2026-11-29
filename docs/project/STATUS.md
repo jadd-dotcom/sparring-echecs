@@ -3,8 +3,8 @@
 Mis à jour le 29/11/2026.
 
 ## Phase en cours
-Phase 2A — Réparations : en cours. La phase 1 est close. Les audits P1-01 et P1-03 ont été intégrés à `main`
-(PR #34 et #42). La phase 2B sera consacrée à la conception.
+Phase 2B — Conception : en cours. Les phases 1 et 2A (réparations P2-01 à P2-06) sont closes. Les audits P1-01 et P1-03
+ont été intégrés à `main` (PR #34 et #42).
 
 ## Incident
 Un « brief de clôture » (6 étapes, sans identifiant) a été exécuté le 28/11/2026 alors qu'il ne venait pas du directeur
@@ -27,6 +27,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P2-03 | Contrastes et cibles tactiles (Codex) | PR #45, vérifiée sur l’iPad du propriétaire. |
 | P2-04 | L’échiquier d’abord (Codex) | PR #46 fusionnée. Le propriétaire a validé le grand plateau en portrait. |
 | P2-05 | Écran de partie lisible (Codex) | PR #47, vérifiée sur l’iPad du propriétaire. |
+| P2-06 | Tests fiabilisés (Claude Code) | PR #48 ; 38 scripts `tests/*.cjs` réussis 3/3. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -40,14 +41,14 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-06 — Tests fiabilisés : délai explicite pour le test lent de `board.test.ts`, attente de Maia fiable dans
-`tests/ingame.cjs`, couleur lue dans la feuille de style dans `tests/today.cjs`, `tests/review2.cjs` adapté au panneau
-de revue, contrôle d'avant P2-03 rétabli sur iPad dans `tests/coords.cjs`. Passe complète des 38 scripts `tests/*.cjs`,
-trois fois chacun. PR « P2-06 : tests fiabilisés », soumise à validation.
+P2-07 — Conception du modèle de maîtrise : `docs/technical/MODELE-MAITRISE.md` (niveaux vu, réussi seul, retenu,
+appliqué en partie ; comparaison du moteur actuel et de FSRS par simulation ; données, indicateurs, missions de réalisation
+et 5 décisions pour le propriétaire). Aucun code modifié. PR « P2-07 : modèle de maîtrise (conception) », soumise à
+validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-06 par le directeur de projet ; décision sur les parcours à ajouter au contrôle automatique (proposés
-dans le rapport de P2-06). Travail des PR #35 à #40 conservé (D-011).
+Validation de P2-07 par le directeur de projet ; réponses du propriétaire aux 5 décisions (§ 9 du document) ; puis missions
+de réalisation M1 à M4. Travail des PR #35 à #40 conservé (D-011).
