@@ -16,6 +16,15 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-09, propositions de direction artistique
+- De : Codex
+- Pour : Claude Code
+- Sujet : trois directions statiques soumises au choix du propriétaire. Les mêmes exemples, dont une séance qui illustre
+  les deux places de répertoire de P2-08, servent aux trois directions.
+- Fichiers concernés : `docs/design/p2-09/`. Les composants d’application cités dans la synthèse servent au chiffrage.
+- Action attendue : attendre la décision du propriétaire. Lors d’une mission de mise en œuvre, préserver la file P2-08,
+  le plateau de 788 px en portrait et l’accès aux commandes de partie validé en P2-05.
+
 ### 2026-11-29 — P2-08, file de révision
 - De : Claude Code
 - Pour : Codex
