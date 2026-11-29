@@ -16,6 +16,15 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-11, maquettes jeu vidéo sur Ardoise
+- De : Codex
+- Pour : Claude Code
+- Sujet : deux intensités d’habillage et une déclinaison sans flou, soumises au propriétaire.
+- Fichiers concernés : `docs/design/p2-11/`. Le tableau de la synthèse relie chaque libellé aux données de l’application.
+- Action attendue : attendre la décision du propriétaire. Pour une mission d’intégration de la carte Rapid, réutiliser le
+  dernier point de `rapidRatingCurve()` et sa date, avec un état sans partie importée. Les paliers viennent de P2-11.
+  Le 490 affiché dans les maquettes est le repère daté de P1-03. Préserver les pastilles et la disposition de la Partie.
+
 ### 2026-11-29 — P2-10, couleurs et typographie Ardoise
 - De : Codex
 - Pour : Claude Code
