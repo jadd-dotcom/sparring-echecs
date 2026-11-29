@@ -30,6 +30,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P2-06 | Tests fiabilisés (Claude Code) | PR #48 ; 38 scripts `tests/*.cjs` réussis 3/3. |
 | P2-07 | Modèle de maîtrise, conception (Claude Code) | `docs/technical/MODELE-MAITRISE.md` ; PR #49 ; décisions D-013 à D-017. |
 | P2-09 | Trois directions artistiques (Codex) | PR #51 fusionnée. Le propriétaire a choisi Ardoise avec les pièces Relief (D-018). |
+| P2-10 | Couleurs et typographie Ardoise (Codex) | PR #52 fusionnée. Le propriétaire a validé Ardoise, IBM Plex Sans et Relief sur son iPad. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -43,8 +44,9 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-10 — Couleurs et typographie Ardoise (Codex). Palette sombre et claire, plateau bleu avec Relief, et police
-IBM Plex Sans intégrée. [Captures et mesures](../design/p2-10/VALIDATION.md) soumises au propriétaire.
+P2-11 — Présentation jeu vidéo sur Ardoise (Codex). Deux variantes statiques pour Aujourd’hui, Entraînement et
+Partie, dans les deux orientations. [Maquettes, captures et sources de données](../design/p2-11/SYNTHESE.md)
+soumises au propriétaire.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
@@ -52,5 +54,5 @@ P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). V
 Aucun.
 
 ## Prochaine étape
-Revue des captures de P2-10 par le propriétaire. La disposition d’Aujourd’hui et la mise de côté des cartes très
-en retard (M3, D-014) relèvent de missions distinctes. Travail des PR #35 à #40 conservé (D-011).
+Choix du propriétaire sur les maquettes P2-11. La mise de côté des cartes très en retard (M3, D-014) relève d’une
+mission distincte. Travail des PR #35 à #40 conservé (D-011).
