@@ -107,8 +107,11 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(await p.getByText('Maia', { exact: true }).count() === 0, 'revue : « Adversaire » au lieu de « Maia »');
   const cards = await p.evaluate((id) => window.__db.cards.where('gameId').equals(id).toArray(), withErrors.id);
   const g2 = await p.evaluate((id) => window.__db.games.get(id), withErrors.id);
-  const nErr = g2.analysis.filter((a) => a.severity === 'mistake' || a.severity === 'blunder').length;
-  assert(cards.length === nErr && cards.every((c) => c.source === 'chesscom'), `${cards.length} carte(s) de révision pour mes erreurs (source chesscom)`);
+  // P2-08 : une carte par gaffe, 3 au plus (avant : une par erreur ou gaffe).
+  const nBlunders = g2.analysis.filter((a) => a.severity === 'blunder' && a.bestUci).length;
+  const mistakeCards = cards.filter((c) => (c.kind ?? 'mistake') === 'mistake');
+  assert(mistakeCards.length === Math.min(3, nBlunders) && cards.every((c) => c.source === 'chesscom'),
+    `${mistakeCards.length} carte(s) de révision pour mes gaffes, 3 au plus (${nBlunders} gaffe(s), source chesscom)`);
   await p.screenshot({ path: OUT + '/cc-2-revue.png' });
 
   // Statistiques : liste à part

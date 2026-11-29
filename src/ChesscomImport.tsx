@@ -124,7 +124,7 @@ export default function ChesscomImport() {
       {msg && <p className={msg.bad ? 'bad-text' : 'notice'} data-testid="cc-msg">{msg.text}</p>}
       <p className="muted small">Import automatique à chaque ouverture de l’appli (avec Internet), si ton pseudo est enregistré.
         {' '}Seulement les parties pas encore importées. Chaque partie est analysée comme une partie contre Maia
-        {' '}(classement des coups, cartes de révision pour tes erreurs), marquée « Chess.com », sans effet sur ton niveau Maia.
+        {' '}(classement des coups, cartes de révision pour tes gaffes, 3 au plus par partie), marquée « Chess.com », sans effet sur ton niveau Maia.
         {' '}Analyse automatique des parties jouées depuis le {SINCE_LABEL}, les plus récentes d’abord ; les plus anciennes restent
         {' '}importées sans analyse (bouton « Analyser aussi les anciennes »). Tu peux arrêter l’analyse et la reprendre plus tard.</p>
 

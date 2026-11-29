@@ -9,7 +9,7 @@ import {
 import { stockfish } from './engines/stockfish';
 import { evalToCp, type Eval } from './lib/winpct';
 import { addDays, dayKey, INTERVALS } from './lib/srs';
-import { allowance, DEFAULT_REVISE_CAP, prioritize, reviewedToday, splitToday } from './lib/dailyPlan';
+import { allowance, byRecentDue, DEFAULT_REVISE_CAP, interleaveFresh, prioritize, RESERVED_NEW_DRILL, reviewedToday, splitToday } from './lib/dailyPlan';
 import { GOALS, type GoalState } from './lib/goals';
 
 export const MAX_LOSS_CP = 50;         // 0,5 pion
@@ -186,12 +186,20 @@ async function dueCards(openingId?: string): Promise<Card[]> {
     due = due.filter((c) => !c.openingId || !arch.has(c.openingId));
     fresh = fresh.filter((c) => !c.openingId || !arch.has(c.openingId));
   }
-  fresh.sort((a, b) => (a.openingId ?? '').localeCompare(b.openingId ?? '') || (a.order ?? 0) - (b.order ?? 0));
-  const quota = openingId ? NEW_DRILL_PER_DAY : Math.max(0, NEW_DRILL_PER_DAY - (await introducedToday()));
-  return [...due, ...fresh.slice(0, quota)];
+  // Échues : les plus récemment dues d'abord (la Révision les retrie par priorité ; le drill d'une ouverture garde cet ordre).
+  due.sort(byRecentDue);
+  if (openingId) {
+    fresh.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return [...due, ...fresh.slice(0, NEW_DRILL_PER_DAY)];
+  }
+  // Nouvelles positions : à tour de rôle entre les ouvertures, la moins avancée d'abord (interleaveFresh).
+  const introduced: Record<string, number> = {};
+  await db.cards.filter((c) => c.kind === 'drill' && c.due !== DUE_NEW).each((c) => { introduced[c.openingId ?? ''] = (introduced[c.openingId ?? ''] ?? 0) + 1; });
+  const quota = Math.max(0, NEW_DRILL_PER_DAY - (await introducedToday()));
+  return [...due, ...interleaveFresh(fresh, introduced).slice(0, quota)];
 }
 
-/** Toutes les cartes à revoir, dans l'ordre de priorité : motifs de l'objectif, Lis la menace, puis les plus anciennes. */
+/** Toutes les cartes à revoir, dans l'ordre de priorité : motifs de l'objectif, Lis la menace, puis le reste ; à rang égal, les plus récemment dues. */
 async function prioritized(): Promise<Card[]> {
   const cards = await dueCards();
   const goal = (await db.meta.get('goals'))?.value as GoalState | undefined;
@@ -207,17 +215,21 @@ export async function reviseAllowanceLeft(): Promise<number> {
   return allowance(await getReviseCap(), reviewedToday(await db.cards.toArray()));
 }
 
-/** Les cartes du jour réparties entre l'étape « Lis la menace » (au plus 5) et la Révision (les autres). */
+/**
+ * Les cartes du jour réparties entre l'étape « Lis la menace » (au plus 5) et la Révision (les autres). Sous le plafond,
+ * 2 places par jour vont à de nouvelles positions de répertoire (moins celles déjà présentées aujourd'hui).
+ */
 async function todaySplit() {
-  const [all, cards] = await Promise.all([prioritized(), db.cards.toArray()]);
+  const [all, cards, intro] = await Promise.all([prioritized(), db.cards.toArray(), introducedToday()]);
   const left = allowance(await getReviseCap(), reviewedToday(cards));
-  return splitToday(all, left, reviewedToday(cards.filter((c) => c.kind === 'threat')));
+  return splitToday(all, left, reviewedToday(cards.filter((c) => c.kind === 'threat')), Math.max(0, RESERVED_NEW_DRILL - intro), (c) => c.due === DUE_NEW);
 }
 
 /**
- * Cartes à revoir aujourd'hui. Avec `openingId` : cette ouverture seulement (drill), sans plafond, jusqu'à 10
- * nouvelles positions. Sinon : plafond quotidien (Réglages), d'abord les cartes des motifs de l'objectif, puis « Lis la
- * menace », puis les plus anciennes ; le reste attend les jours suivants. `only: 'threat'` : l'étape « Lis la menace »
+ * Cartes à revoir aujourd'hui. Avec `openingId` : cette ouverture seulement (drill), sans plafond, les plus récemment
+ * dues d'abord, puis jusqu'à 10 nouvelles positions. Sinon : plafond quotidien (Réglages), d'abord les cartes des motifs
+ * de l'objectif, puis « Lis la menace », puis le reste (à rang égal, les plus récemment dues), dont 2 places pour de
+ * nouvelles positions de répertoire ; le reste attend les jours suivants. `only: 'threat'` : l'étape « Lis la menace »
  * (au plus 5 positions) ; sans `only` : la Révision, sans ces positions-là.
  */
 export async function reviewQueue(openingId?: string, opts: { only?: 'threat' } = {}): Promise<Card[]> {

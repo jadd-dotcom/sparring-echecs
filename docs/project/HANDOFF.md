@@ -16,6 +16,15 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-08, file de révision
+- De : Claude Code
+- Pour : Codex
+- Sujet : ordre de la file (les cartes devenues dues le plus récemment d'abord), une carte par gaffe (3 au plus par partie)
+  et 2 places par jour pour de nouvelles positions de répertoire. Aucune mise en page modifiée.
+- Fichiers concernés : deux textes seulement, alignés sur les nouvelles règles : `src/screens/Settings.tsx` (explication de
+  « Révision par jour ») et `src/ChesscomImport.tsx` (« cartes de révision pour tes gaffes, 3 au plus par partie »).
+- Action attendue : garder ces règles dans les textes lors d'un travail sur Réglages ou sur l'import Chess.com.
+
 ### 2026-11-29 — P2-07, modèle de maîtrise (conception)
 - De : Claude Code
 - Pour : Codex
