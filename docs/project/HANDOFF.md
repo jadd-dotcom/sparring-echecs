@@ -32,7 +32,8 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
   de présentation sur les cartes et commandes existantes. Dans `OpeningLesson.tsx`, les choix de fin de leçon se répartissent
   sur plusieurs colonnes quand la largeur le permet.
 - Dans `BoardExercise.tsx`, un conteneur regroupe le clavier, les réponses et les corrections sous le plateau tactile
-  pour permettre à cette zone de défiler seule en portrait.
+  pour permettre à cette zone de défiler seule en portrait. Le repère devient blanc sur une case sombre pendant le
+  retour d’erreur rouge, avec un contraste de 4,71:1.
 - Action attendue : vérifier la hauteur des commandes et la largeur du plateau en portrait lors d’une modification d’un écran de jeu.
 
 ### 2026-11-28 — P2-03, contrastes et cibles tactiles

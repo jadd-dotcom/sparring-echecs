@@ -263,7 +263,7 @@ details > summary { cursor: pointer; min-height: 48px; display: flex; align-item
   position: absolute; font-size: clamp(10px, 1.6vmin, 12px); font-weight: 700; line-height: 1;
   color: #11180d; pointer-events: none;
 }
-.tb-sq.dark.fl-bad :is(.tb-num, .tb-let) { color: #000; }
+.tb-sq.dark.fl-bad :is(.tb-num, .tb-let) { color: #fff; }
 .tb-num { top: 2px; left: 3px; } .tb-let { bottom: 2px; right: 3px; }
 .board-ex .prompt { font-size: 1.6rem; font-weight: 800; text-align: center; margin: 6px 0 12px; letter-spacing: -.01em; }
 .ex-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
