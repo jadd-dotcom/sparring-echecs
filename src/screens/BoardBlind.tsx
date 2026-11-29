@@ -243,7 +243,7 @@ function BlindGame({ elo, myColor }: { elo: number; myColor: 'w' | 'b' }) {
   const lastMaia = last && (sans.length % 2 === 1) === (myColor === 'b') ? last : null;
   const myTurn = c.turn() === myColor && !ended && loadPct === null && !thinking;
   return (
-    <div className="play" data-fen={c.fen()} data-turn={myTurn ? 'me' : 'maia'}>
+    <div className="play blind-play" data-fen={c.fen()} data-turn={myTurn ? 'me' : 'maia'}>
       <div className="board-col">
         <p className="announce" data-testid="announce">
           {loadPct !== null ? <>Chargement de Maia… {loadPct} %</>

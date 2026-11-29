@@ -10,7 +10,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices['iPad (gen 7) landscape'], deviceScaleFactor: 1 });
+  const ctx = await b.newContext({ ...devices['iPad (gen 7) landscape'], viewport: { width: 1180, height: 820 }, deviceScaleFactor: 1 });
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -65,7 +65,20 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
     assert(r.outcome === 'mate' && r.myMoves <= limit, `exercice ${i + 1} : mat en ${r.myMoves} (minimum exact ${r.minMoves}, limite ${limit})`);
     if (i === 0) assert(await p.getByText(/distance exacte/).count() > 0 && await p.getByText(new RegExp(`objectif : mat en ${limit} coups`)).count() > 0, 'affichage : minimum exact et nouvelle limite');
     assert(await p.getByText(/Pat frôlé/).count() === 0, 'plus d’alerte « pat frôlé »');
-    if (i === 0) await p.screenshot({ path: OUT + '/m-3-exercice.png' });
+    if (i === 0) {
+      await p.getByTestId('next').waitFor();
+      const board = await p.locator('.board-wrap').boundingBox();
+      const next = await p.getByTestId('next').boundingBox();
+      assert(board.width >= 820 * .84 && next.x >= board.x + board.width, 'fin de mat paysage : plateau en pleine hauteur, boutons à droite');
+      await p.setViewportSize({ width: 820, height: 1180 });
+      const panel = await p.locator('.side-col').evaluate((el) => ({
+        height: el.clientHeight, overflow: getComputedStyle(el).overflowY,
+      }));
+      assert(panel.overflow === 'visible' && (await p.locator('.board-wrap').boundingBox()).width === 788,
+        'fin de mat portrait : plateau de 788 px et défilement sur le document');
+      await p.setViewportSize({ width: 1180, height: 820 });
+      await p.screenshot({ path: OUT + '/m-3-exercice.png' });
+    }
   }
   await p.goto(URL); await p.goto(URL + '#/mates');
   await p.getByText(/Validé · /).first().waitFor();

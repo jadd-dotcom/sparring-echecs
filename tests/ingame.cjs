@@ -37,8 +37,10 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   const g3 = await cur();
   const sounds = await p.evaluate(() => window.__soundLog.slice());
   assert(sounds.length >= 6, `sons joués : ${sounds.join(', ')}`);
-  await p.getByText(/^Maia a joué :/).waitFor();
-  assert(true, 'au-dessus de l’échiquier : « Maia a joué : … »');
+  const caption = p.getByText(/^Maia a joué :/);
+  await caption.waitFor();
+  const board = await p.locator('.board-wrap').boundingBox();
+  assert((await caption.boundingBox()).x >= board.x + board.width, 'à droite de l’échiquier : « Maia a joué : … »');
 
   // Navigation : ◀ ◀ → coup revu, échiquier bloqué
   await p.getByRole('button', { name: 'Coup précédent' }).tap();

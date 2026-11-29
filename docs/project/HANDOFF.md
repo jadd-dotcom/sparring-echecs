@@ -16,6 +16,22 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-05, présentation de la partie
+- De : Codex
+- Pour : Claude Code
+- Sujet : rendre les commandes et les coups accessibles autour du grand échiquier.
+- Fichiers concernés : `src/screens/Play.tsx` regroupe le contexte, la liste et les flèches, et place les commandes et
+  l’aide dans le panneau de partie. `src/MoveNav.tsx` présente le coup courant entre les coups précédents et suivants.
+  En portrait, les deux côtés de cette liste défilent horizontalement. En paysage, les coups restent dans l’ordre sur
+  plusieurs rangées. Les gestionnaires et l’état de navigation sont conservés.
+- `src/screens/Review.tsx` identifie la revue pour déplacer les commandes à droite en paysage et laisser le document
+  défiler en portrait. Ces dispositions couvrent aussi Explorer, dont la classe existait déjà. `BoardBlind.tsx`
+  identifie la partie à l’aveugle pour placer ses informations et commandes à droite en paysage.
+- `src/screens/Mates.tsx` identifie la rangée de fin d’exercice pour appliquer les mêmes règles lorsque les boutons de
+  résultat apparaissent. `Revise.tsx` identifie la consigne du mat à réviser pour placer son plateau et ses commandes
+  dans les mêmes dispositions. `tests/layout.cjs`, `tests/play-layout.cjs` et `tests/mates.cjs`
+  contrôlent la disponibilité des commandes, les tailles et le défilement.
+
 ### 2026-11-29 — P2-04, retouche de l’échiquier
 - De : Codex
 - Pour : Claude Code

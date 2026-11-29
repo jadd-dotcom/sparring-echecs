@@ -387,14 +387,6 @@ details > summary { cursor: pointer; min-height: 48px; display: flex; align-item
   .app.fit .play > .board-col { flex: none; }
   .app.fit .play > .board-col > .board-fit, .app.fit .review-board > .board-fit { flex: none; aspect-ratio: 1; }
   .app.fit .play > .board-col > .review-board { flex: none; flex-direction: column; gap: 4px; }
-  .app.fit .review-board .evalbar {
-    flex-direction: row-reverse; width: 100%; height: 16px; line-height: 16px; border-radius: 4px;
-  }
-  .app.fit .review-board .evalbar.white-at-end { flex-direction: row; }
-  .app.fit .review-board .evalbar .white { width: var(--eval-share); height: auto; transition: width .3s; margin: 0 auto 0 0; }
-  .app.fit .review-board .evalbar.white-at-end .white { margin: 0 0 0 auto; }
-  .app.fit .review-board .evalbar .lbl { top: 0; bottom: 0; left: 6px; right: auto; }
-  .app.fit .review-board .evalbar .lbl.at-end { top: 0; bottom: 0; left: auto; right: 6px; }
   .app.fit .play > .side-col { flex: 1 1 auto; min-height: 0; }
   .app.fit .play .player-line { padding-block: 2px; }
   .app.fit .play .game-heading { display: flex; align-items: center; gap: 8px; }
@@ -441,6 +433,116 @@ details > summary { cursor: pointer; min-height: 48px; display: flex; align-item
 }
 @media (max-width: 520px) and (orientation: portrait) {
   .app.fit > main:has(.board-ex > .tap-fit:not(.compact)) { margin-inline: -13px; padding-inline: 13px; }
+}
+
+/* Partie : le panneau garde l’ordre de lecture du paysage et se répartit autour du plateau en portrait. */
+.app.fit .game-play > .side-col { gap: 4px; overflow: visible; }
+.game-context { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+.game-context:empty { display: none; }
+.game-context .theme-line { padding-block: 0; font-size: .87rem; }
+.app.fit .game-play .game-heading { display: flex; align-items: center; gap: 8px; }
+.game-play .game-heading .player-line { flex: 1; min-width: 0; gap: 8px; }
+.game-play .game-heading .last-move { max-width: 50%; font-size: .87rem; }
+.game-play .player-line { gap: 8px; }
+.game-play .player-line > .muted { flex: none; white-space: nowrap; }
+.game-play .player-line .who { flex-wrap: wrap; overflow: visible; row-gap: 2px; }
+.game-play .nav-banner { margin: 0; padding: 4px 8px; font-size: .87rem; }
+.game-play .game-history { display: flex; flex-direction: column; gap: 4px; min-height: 0; }
+.game-play .game-history .movenav { margin: 0; }
+.game-play .movenav button, .game-play .game-moves .mv { min-height: 44px; }
+.game-play .game-moves { margin: 0; align-content: flex-start; }
+.game-moves :is(.moves-past, .moves-future), .game-moves :is(.moves-past, .moves-future) > div { display: contents; }
+.app.fit .game-play > .side-col > .actions { order: 0; margin: 0; }
+.app.fit .game-play > .side-col > .suite { order: 0; }
+.game-play .assist { padding: 4px 0 0; margin: 0; background: transparent; box-shadow: none; }
+.game-play .assist > p { margin: 0 0 2px; }
+.game-play .side-col > p { margin: 2px 0; }
+.game-play :is(.actions, .assist > .row) { gap: 4px; }
+.game-play :is(.actions, .assist > .row) button { min-height: 44px; padding: 4px 8px; font-size: .87rem; line-height: 1.2; }
+.game-play :is(.actions, .assist > .row) .ico { margin-right: .35em; }
+.game-play .assist > .row > button, .game-play .assist > .row > .contents > button { flex: 1 1 0; min-width: 0; }
+.game-play .assist :is(.threat-result, [data-testid="threat-busy"]) { order: 1; flex: 1 0 100%; }
+.game-play .assist .threat-result { padding: 8px 12px; margin: 2px 0 4px; background: var(--surface); border-radius: 12px; }
+
+@media (max-width: 520px), (orientation: landscape) {
+  .game-play .assist > .row > .contents > button { flex-grow: 1.4; }
+}
+
+@media (orientation: portrait), (orientation: landscape) and (min-width: 700px) {
+  .app.fit .game-review .evalbar { flex-direction: row-reverse; width: 100%; height: 16px; line-height: 16px; border-radius: 4px; }
+  .app.fit .game-review .evalbar.white-at-end { flex-direction: row; }
+  .app.fit .game-review .evalbar .white { width: var(--eval-share); height: auto; transition: width .3s; margin: 0 auto 0 0; }
+  .app.fit .game-review .evalbar.white-at-end .white { margin: 0 0 0 auto; }
+  .app.fit .game-review .evalbar .lbl { top: 0; bottom: 0; left: 6px; right: auto; }
+  .app.fit .game-review .evalbar .lbl.at-end { top: 0; bottom: 0; left: auto; right: 6px; }
+}
+
+@media (orientation: portrait) {
+  .app.fit:has(> main > :is(.game-play, .game-review, .explorer, .mate-results, .mate-review)) { height: auto; overflow: visible; }
+  .app.fit:has(> main > :is(.game-play, .game-review, .explorer, .mate-results, .mate-review)) > main { overflow: visible; }
+  .app.fit .game-play { gap: 4px; }
+  .app.fit .game-play > :is(.board-col, .side-col) { display: contents; }
+  .app.fit .game-play > .side-col > * { order: 6; }
+  .app.fit .game-play > .side-col > :is(.game-context, .game-heading, .nav-banner) { order: 0; }
+  .app.fit .game-play > .board-col > .board-fit { order: 1; }
+  .app.fit .game-play > .side-col > .game-player { order: 2; }
+  .app.fit .game-play > .side-col > .game-history { order: 3; }
+  .app.fit .game-play > .side-col > .actions { order: 4; }
+  .app.fit .game-play > .side-col > .assist { order: 5; }
+  .app.fit .game-play > .side-col > .suite { order: 6; }
+  .game-play .game-history {
+    display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 44px minmax(44px, max-content);
+    gap: 4px; align-items: center;
+  }
+  .game-play .game-history .movenav { display: contents; }
+  .game-play .movenav button { grid-row: 1; margin: 0; padding: 4px; }
+  .game-play .movenav button:nth-child(1) { grid-column: 1; }
+  .game-play .movenav button:nth-child(2) { grid-column: 2; }
+  .game-play .movenav button:nth-child(3) { grid-column: 4; }
+  .game-play .movenav button:nth-child(4) { grid-column: 5; }
+  .game-play .movenav button.blink { max-width: 100px; font-size: .75rem; }
+  .game-play .game-moves { grid-area: 1 / 3; padding: 0; max-height: none; min-height: 44px; overflow: visible; }
+  .game-play .game-moves:not(.grid) { display: grid; place-items: center; font-size: .87rem; }
+  .game-play .game-moves.grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0; }
+  .game-play .game-moves.grid:not(:has(.active)) { grid-template-columns: minmax(0, 1fr); }
+  .game-play .game-moves .mv { flex: none; white-space: nowrap; margin: 0; padding: 4px 7px; }
+  .game-play .game-moves > :is(.moves-past, .moves-future) { display: block; overflow: auto hidden; scrollbar-width: none; padding-bottom: 4px; }
+  .game-play .moves-past { direction: rtl; }
+  .game-play .game-moves :is(.moves-past, .moves-future) > div { display: inline-flex; direction: ltr; gap: 4px; vertical-align: top; }
+  .app.fit :is(.game-review, .explorer) > .side-col, .app.fit .game-review .moves { flex: none; overflow: visible; max-height: none; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) > .play { display: contents; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) :is(.board-col, .side-col, .moves) { flex: none; overflow: visible; max-height: none; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) .side-col { order: 1; }
+}
+
+@media (orientation: landscape) and (min-width: 700px) {
+  .app.fit .game-play > .side-col > .game-history { flex: 1 1 auto; }
+  .game-play .game-history .game-moves { flex: 1 1 auto; min-height: 200px; max-height: none; overflow: auto; }
+  .game-play .game-history .movenav { flex: none; }
+
+  /* La colonne droite reçoit les éléments auparavant empilés autour du plateau. */
+  .app.fit :is(.game-review, .explorer, .blind-play) { grid-template-rows: repeat(4, min-content) minmax(0, 1fr); row-gap: 4px; }
+  .app.fit :is(.game-review, .explorer, .blind-play) > .board-col,
+  .app.fit .game-review > .board-col > .review-board { display: contents; }
+  .app.fit :is(.game-review, .explorer, .blind-play) .board-fit { grid-area: 1 / 1 / -1 / 2; }
+  .app.fit :is(.explorer, .blind-play) > .board-col > :not(.board-fit) { grid-column: 2; }
+  .app.fit :is(.game-review, .explorer, .blind-play) > .side-col { grid-area: 5 / 2; }
+  .app.fit .game-review .board-col > .mat-row:first-child { grid-area: 1 / 2; }
+  .app.fit .game-review .evalbar { grid-area: 2 / 2; }
+  .app.fit .game-review .board-col > .mat-row:nth-last-child(2) { grid-area: 3 / 2; }
+  .app.fit .game-review .board-col > .nav { grid-area: 4 / 2; }
+
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    grid-template-rows: repeat(4, min-content) minmax(0, 1fr) min-content min-content; column-gap: 16px;
+  }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) :is(.play, .board-col) { display: contents; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) .board-fit { grid-area: 1 / 1 / -1 / 2; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) .board-col > :is(.nav, .nav-banner) { grid-column: 2; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) .side-col { grid-area: 5 / 2; }
+  .app.fit > main:has(> :is(.mate-results, .mate-review)) > .mate-next { grid-area: 6 / 2; width: 100%; margin: 4px 0 0; }
+  .app.fit > main > .mate-review { grid-area: 1 / 2; margin: 4px 0; }
+  .app.fit > main:has(> .mate-review) > .center-text:last-child { grid-area: 7 / 2; margin: 4px 0 0; }
 }
 
 /* « Jouer les lignes » */

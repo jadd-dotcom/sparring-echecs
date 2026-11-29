@@ -228,10 +228,18 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
   }
 
   return (
-    <div className="play">
+    <div className="play game-play">
       <div className="board-col">
-        {op && <div className="theme-line"><BookOpen aria-hidden className="ico sm" /> Partie à thème : <b>{op.name}</b></div>}
-        {cur.unrated && <div className="theme-line"><CircleDashed aria-hidden className="ico sm" /> Partie non comptée : sans effet sur ton niveau</div>}
+        {suite.view
+          ? <Board fen={suite.view.fen} orientation={cur.myColor} movable={null} arrows={suite.view.arrows} lastMove={suite.view.lastMove} />
+          : <Board fen={shown.fen()} orientation={cur.myColor} movable={canPlay ? cur.myColor : null}
+            onMove={onMove} lastMove={lastMove} arrows={arrows} highlight={highlight} onTap={live ? undefined : nav.toLive} />}
+      </div>
+      <aside className="side-col">
+        <div className="game-context">
+          {op && <div className="theme-line"><BookOpen aria-hidden className="ico sm" /> <span className="sr-only">Partie à thème : </span><b>{op.name}</b></div>}
+          {cur.unrated && <div className="theme-line"><CircleDashed aria-hidden className="ico sm" /> <span className="sr-only">Partie non comptée : sans effet sur ton niveau</span><span aria-hidden="true">Non comptée</span></div>}
+        </div>
         <div className="game-heading">
           <div className="player-line">
             <span className="who"><span className="avatar bot"><Bot aria-hidden /></span>Maia <b className="elo">{Math.round(cur.botElo)}</b>
@@ -241,26 +249,15 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
           {live && <div className="last-move">{lastMaiaSan ? <>Maia a joué : <b>{fig(lastMaiaSan)}</b></> : ''}</div>}
         </div>
         {!live && <NavBanner nav={nav} />}
-        {suite.view
-          ? <Board fen={suite.view.fen} orientation={cur.myColor} movable={null} arrows={suite.view.arrows} lastMove={suite.view.lastMove} />
-          : <Board fen={shown.fen()} orientation={cur.myColor} movable={canPlay ? cur.myColor : null}
-            onMove={onMove} lastMove={lastMove} arrows={arrows} highlight={highlight} onTap={live ? undefined : nav.toLive} />}
-        <NavBar nav={nav} />
-        <div className="player-line">
+        <div className="game-history">
+          <MoveList san={san} at={nav.at} onPick={nav.goTo} aroundCurrent />
+          <NavBar nav={nav} />
+        </div>
+        <div className="player-line game-player">
           <span className="who"><span className="avatar me"><User aria-hidden /></span>Toi <b className="elo">{Math.round(cur.rating)}</b> <span className="muted small">({cur.myColor === 'w' ? 'Blancs' : 'Noirs'})</span>
             <Material info={mat} side={cur.myColor} me={cur.myColor} /></span>
           {myTurn && live && loadPct === null && <span className="muted">à toi de jouer</span>}
         </div>
-      </div>
-      <aside className="side-col">
-        {loadPct !== null && (
-          <div className="card">{prep ? <>Premier lancement : téléchargement pour le hors ligne ({prep})…</> : <>Chargement de Maia… {loadPct}%</>}
-            <div className="progress"><div style={{ width: loadPct + '%' }} /></div>
-          </div>
-        )}
-        {suite.panel}
-        {msg && <div className="card notice">{msg}</div>}
-        <MoveList san={san} at={nav.at} onPick={nav.goTo} />
         {assist && (
           <div className="card assist">
             <p className="muted small">Assistance (partie non comptée)</p>
@@ -285,6 +282,13 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
           </div>
         )}
         {!ended && canCancel(cur) && <p className="muted small">Annulation possible pendant tes {CANCEL_MAX_MY_MOVES} premiers coups ; ensuite, seulement nulle ou abandon.</p>}
+        {loadPct !== null && (
+          <div className="card">{prep ? <>Premier lancement : téléchargement pour le hors ligne ({prep})…</> : <>Chargement de Maia… {loadPct}%</>}
+            <div className="progress"><div style={{ width: loadPct + '%' }} /></div>
+          </div>
+        )}
+        {suite.panel}
+        {msg && <div className="card notice">{msg}</div>}
       </aside>
 
       {confirmCancel && (

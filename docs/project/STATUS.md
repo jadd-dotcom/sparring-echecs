@@ -24,6 +24,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P1-03 | Audit design et ergonomie (Codex) | `docs/design/UX-AUDIT.md` ; PR #42. |
 | P2-01 | Onglet Lignes lisible et utilisable (Codex) | PR #43, vérifiée sur l'iPad du propriétaire. |
 | P2-02 | Export clair sur iPad (Claude Code) | PR #44, vérifiée sur l’iPad du propriétaire. |
+| P2-04 | L’échiquier d’abord (Codex) | PR #46 fusionnée. Le propriétaire a validé le grand plateau en portrait. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -37,11 +38,11 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-04 — L’échiquier d’abord. Donner la largeur du contenu au plateau en portrait après la vérification de P2-03 (PR #45).
+P2-05 — Écran de partie lisible. Rendre visibles les commandes autour du plateau en portrait et utiliser la hauteur en paysage.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-04 par le directeur de projet, puis vérification de l’échiquier sur les appareils du propriétaire
-après publication. Travail des PR #35 à #40 conservé (D-011).
+Validation de P2-05 par le directeur de projet, puis vérification de l’écran de partie sur l’iPad du propriétaire.
+Travail des PR #35 à #40 conservé (D-011).

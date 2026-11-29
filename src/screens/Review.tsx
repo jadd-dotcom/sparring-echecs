@@ -205,7 +205,7 @@ export default function Review({ id }: { id: number }) {
   const mat = materialInfo(game.startFen, game.uci.slice(0, ply + 1), game.myColor);
 
   return (
-    <div className="play">
+    <div className="play game-review">
       <div className="board-col">
         <MaterialRow info={mat} side={game.myColor === 'w' ? 'b' : 'w'} me={game.myColor} name={opp.charAt(0).toUpperCase() + opp.slice(1)} />
         <div className="review-board">
