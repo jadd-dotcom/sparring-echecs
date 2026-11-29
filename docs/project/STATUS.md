@@ -1,6 +1,6 @@
 # État du chantier
 
-Mis à jour le 28/11/2026.
+Mis à jour le 29/11/2026.
 
 ## Phase en cours
 Phase 2A — Réparations : en cours. La phase 1 est close. Les audits P1-01 et P1-03 ont été intégrés à `main`
@@ -37,11 +37,11 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-03 — Contrastes et cibles tactiles. Corrections de présentation en attente de validation.
+P2-04 — L’échiquier d’abord. Donner la largeur du contenu au plateau en portrait après la vérification de P2-03 (PR #45).
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-03 par le directeur de projet, puis vérification de la lisibilité et des cibles sur l’iPad du
-propriétaire après publication. Travail des PR #35 à #40 conservé (D-011).
+Validation de P2-04 par le directeur de projet, puis vérification de l’échiquier sur les appareils du propriétaire
+après publication. Travail des PR #35 à #40 conservé (D-011).

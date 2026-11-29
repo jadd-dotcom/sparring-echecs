@@ -75,14 +75,14 @@ export default function Exam({ id }: { id: string }) {
         <Board key={p.key} fen={p.fen} orientation={o.color} movable={last ? null : o.color} onMove={onMove} arrows={arrows} highlight={{}} lastMove={null} />
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-instruction">
           <p className="muted small">Examen · {o.name} · position {i + 1}/{exam.length} · sans indice</p>
           <h2>Joue le coup de ton répertoire ({o.color === 'w' ? 'Blancs' : 'Noirs'})</h2>
         </div>
         {last && (
-          <div className={`card ${last.ok ? 'good' : 'bad'}`} data-testid="exam-feedback">
+          <div className={`card board-panel ${last.ok ? 'good' : 'bad'}`} data-testid="exam-feedback">
             <p>{last.ok ? <><CircleCheck aria-hidden className="ico good-text" /> Juste.</> : <><CircleX aria-hidden className="ico bad-text" /> Pas ton coup ({fig(uciToSan(p.fen, last.uci) ?? last.uci)}) : ton répertoire joue {fig(p.acceptSan.join(' ou '))} (flèche verte).</>}</p>
-            <button className="primary" onClick={() => (i + 1 < exam.length ? nextQ() : setLast(null))} data-testid="exam-next">{i + 1 < exam.length ? 'Suivante' : 'Voir le résultat'}</button>
+            <button className="primary board-actions" onClick={() => (i + 1 < exam.length ? nextQ() : setLast(null))} data-testid="exam-next">{i + 1 < exam.length ? 'Suivante' : 'Voir le résultat'}</button>
           </div>
         )}
       </aside>

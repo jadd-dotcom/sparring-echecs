@@ -158,7 +158,7 @@ export default function ReviseThreat({ card, remaining, onNext, onResult }: {
       </div>
       <aside className="side-col">
         {suite.panel}
-        <div className="card revise-head">
+        <div className="card revise-head board-instruction">
           <p className="muted small" data-testid="origin">
             <TriangleAlert aria-hidden className="ico sm" /> Lis la menace ·{' '}
             {origin ? <>{origin.source}{origin.opponent ? <> · contre <b>{origin.opponent}</b></> : null}{origin.date ? <> · {fmtDate(origin.date)}</> : null}
@@ -175,12 +175,12 @@ export default function ReviseThreat({ card, remaining, onNext, onResult }: {
         </div>
 
         {phase === 'read' && (
-          <div className="card">
+          <div className="card board-panel">
             {checking && <p className="pulse">Vérification par Stockfish…</p>}
             {lastTry1 && !checking && <p className="bad-text" data-testid="try-msg"><CircleX aria-hidden className="ico sm" /> {capFirst(moveCaption(fenHim, lastTry1.uci, me).replace(/\.$/, ''))} : ce n’est pas sa menace. Essaie encore.</p>}
             {hints >= 1 && <p className="term" data-testid="hint">Regarde la pièce qui vient de bouger (surlignée) : qu’attaque-t-elle maintenant ?</p>}
             {hints >= 2 && <p className="muted small" data-testid="hint2">La case visée est surlignée en rouge.</p>}
-            <div className="row">
+            <div className="row board-actions">
               <button disabled={hints >= 2 || checking} onClick={() => setHints((h) => h + 1)}><Lightbulb aria-hidden className="ico" />Indice{hints === 1 ? ' (case visée)' : ''}</button>
               <button disabled={(failed1 < 2 && hints < 2) || checking} onClick={async () => { await record(1, '', false); setRead({ ok: false }); setPhase('parry'); }}
                 title="Après 2 essais ratés ou 2 indices">Voir sa menace</button>
@@ -191,20 +191,20 @@ export default function ReviseThreat({ card, remaining, onNext, onResult }: {
         )}
 
         {phase === 'parry' && (
-          <div className="card">
+          <div className="card board-panel">
             {read?.ok
               ? <p className="good-text" data-testid="read-ok"><CircleCheck aria-hidden className="ico sm" /> Bien lu{read.byUser && read.byUser.uci !== threatUci ? ' (ton coup menace presque autant)' : ''}.</p>
               : <p className="bad-text" data-testid="read-ko"><CircleX aria-hidden className="ico sm" /> Voici sa menace (flèche rouge).</p>}
             {checking && <p className="pulse">Vérification par Stockfish…</p>}
             {lastTry2 && !checking && <p className="bad-text" data-testid="try2-msg"><CircleX aria-hidden className="ico sm" /> {fig(lastTry2.san)} ne pare pas assez bien. Essaie encore.</p>}
-            <div className="row">
+            <div className="row board-actions">
               <button disabled={failed2 < 2 || checking} onClick={() => finish(false)} title="Après 2 essais ratés">Solution</button>
             </div>
           </div>
         )}
 
         {phase === 'end' && (
-          <div className={`card ${success ? 'good' : 'bad'}`} data-testid="revise-result">
+          <div className={`card board-panel ${success ? 'good' : 'bad'}`} data-testid="revise-result">
             {parry?.ok
               ? <p><CircleCheck aria-hidden className="ico good-text" /> Parée : <b>{fig(parry.byUser!.san)}</b>.</p>
               : <p><CircleX aria-hidden className="ico bad-text" /> Pour la parer : <b>{fig(card.bestSan)}</b> (flèche verte).</p>}
@@ -224,7 +224,7 @@ export default function ReviseThreat({ card, remaining, onNext, onResult }: {
               </Notation>
             </div>
             <p className="muted small">{success ? 'Réussie du premier coup : la position reviendra plus tard.' : 'La position reviendra demain.'}</p>
-            <div className="row">
+            <div className="row board-actions">
               <button className="primary" onClick={() => { suite.close(); onNext(); }}>Suivante</button>
               <button onClick={() => { suite.close(); setExploring(true); }} data-testid="explore-btn"><Compass aria-hidden className="ico" />Explorer</button>
             </div>

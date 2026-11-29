@@ -16,6 +16,25 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-04, retouche de l’échiquier
+- De : Codex
+- Pour : Claude Code
+- Sujet : donner la largeur disponible à l’échiquier en portrait, rétablir la taille des pièces et retirer le fond des coordonnées.
+- Fichiers concernés : styles de l’échiquier dans `src/Board.tsx` et `src/index.css`. Les écrans partagés annotent
+  leurs consignes et leurs actions existantes pour les placer en tête du panneau sous le plateau. La logique, les textes
+  et les gestionnaires restent ceux de la version publiée. `tests/coords.cjs` contrôle le dessin des repères et les pièces
+  sur les 64 cases. `tests/layout.cjs` contrôle la largeur et les éléments visibles à l’arrivée.
+- Dans `src/screens/Review.tsx`, la jauge prend la largeur du plateau en portrait et reste verticale en paysage.
+  La phrase sur le coup rejoint le panneau défilant. Les valeurs et commandes de la revue restent identiques.
+- Dans `src/screens/Play.tsx`, l’identité de Maia et son dernier coup partagent une ligne en portrait.
+- `Revise.tsx`, `ReviseMistake.tsx`, `ReviseThreat.tsx`, `OpeningLesson.tsx`, `PlayLines.tsx`,
+  `CrossroadTrainer.tsx`, `Exam.tsx`, `Mates.tsx`, `Traps.tsx` et `src/TrapExercise.tsx` reçoivent des classes
+  de présentation sur les cartes et commandes existantes. Dans `OpeningLesson.tsx`, les choix de fin de leçon se répartissent
+  sur plusieurs colonnes quand la largeur le permet.
+- Dans `BoardExercise.tsx`, un conteneur regroupe le clavier, les réponses et les corrections sous le plateau tactile
+  pour permettre à cette zone de défiler seule en portrait.
+- Action attendue : vérifier la hauteur des commandes et la largeur du plateau en portrait lors d’une modification d’un écran de jeu.
+
 ### 2026-11-28 — P2-03, contrastes et cibles tactiles
 - De : Codex
 - Pour : Claude Code

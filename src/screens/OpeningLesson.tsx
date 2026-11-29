@@ -235,7 +235,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
         )}
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-instruction">
           <h2>Leçon : {opening.name}</h2>
           {cur?.extra && <h3 data-testid="extra-title">{fig(cur.extra.title)}</h3>}
           <div className="lesson-steps">
@@ -251,7 +251,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
           const { seq, s, e, extra } = cur;
           const ply = s + stage.k - 1;
           return (
-            <div className="card">
+            <div className="card board-panel">
               {stage.block === 0 && stage.k === 0 && <p>{lesson.intro}</p>}
               {extra && extra.line === 0 && stage.k === 0 && <Explained text={extra.intro} fresh={fresh[`extra:${extra.id}:intro`]} />}
               {extra && stage.k === 0 && s > 0 && <p className="muted small">Début : {fig(seq.slice(0, s).map((m, i) => `${i % 2 ? '' : `${i / 2 + 1}.`}${m}`).join(' '))}</p>}
@@ -265,7 +265,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
                 <div className="line-plan" data-testid="line-plan"><h3>Le plan</h3><Explained text={extra.plan} fresh={fresh[`extra:${extra.id}:${extra.line}:plan`]} /></div>
               )}
               {stage.k === e - s && (
-                <button className="primary" onClick={() => setStage({ kind: 'replay', block: stage.block, k: 0, tries: 0, hint: 'none', done: false })}>
+                <button className="primary board-actions" onClick={() => setStage({ kind: 'replay', block: stage.block, k: 0, tries: 0, hint: 'none', done: false })}>
                   À toi : rejoue ce bloc
                 </button>
               )}
@@ -277,7 +277,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
           const { seq, s, e, extra } = cur;
           const ply = Math.min(s + stage.k, e - 1);
           return (
-            <div className="card">
+            <div className="card board-panel">
               {!stage.done ? (
                 <>
                   {stage.loop && <p className="tag" data-testid="loop-count"><Repeat aria-hidden className="ico sm" /> En boucle : tour {stage.loop.n} · {stage.loop.errors + (stage.errs ?? 0)} erreur{stage.loop.errors + (stage.errs ?? 0) > 1 ? 's' : ''}</p>}
@@ -298,11 +298,11 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
                   <p className="muted small">Ces coups entrent dans ton drill (première révision demain).</p>
                   {extra
                     ? (stage.block + 1 < blocks.length && blocks[stage.block + 1].extra?.id === extra.id
-                      ? <button className="primary" onClick={() => setStage({ kind: 'watch', block: stage.block + 1, k: 0 })}>Ligne suivante</button>
-                      : <button className="primary" onClick={() => setStage({ kind: 'done', introduced: 0, extra: true })}>Terminer</button>)
+                      ? <button className="primary board-actions" onClick={() => setStage({ kind: 'watch', block: stage.block + 1, k: 0 })}>Ligne suivante</button>
+                      : <button className="primary board-actions" onClick={() => setStage({ kind: 'done', introduced: 0, extra: true })}>Terminer</button>)
                     : stage.block + 1 < mainCount
-                      ? <button className="primary" onClick={() => setStage({ kind: 'watch', block: stage.block + 1, k: 0 })}>Bloc suivant</button>
-                      : <button className="primary" onClick={() => setStage({ kind: 'plan' })}>Le plan</button>}
+                      ? <button className="primary board-actions" onClick={() => setStage({ kind: 'watch', block: stage.block + 1, k: 0 })}>Bloc suivant</button>
+                      : <button className="primary board-actions" onClick={() => setStage({ kind: 'plan' })}>Le plan</button>}
                 </>
               )}
             </div>
@@ -310,10 +310,10 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
         })()}
 
         {stage.kind === 'plan' && (
-          <div className="card">
+          <div className="card board-panel">
             <h3>Le plan</h3>
             {lesson.plan.map((p, i) => <Explained key={i} text={p} fresh={fresh[`plan:${i}`]} />)}
-            <button className="primary" onClick={() => setStage({ kind: 'model', k: 0 })}>Voir une partie type</button>
+            <button className="primary board-actions" onClick={() => setStage({ kind: 'model', k: 0 })}>Voir une partie type</button>
           </div>
         )}
 
@@ -322,7 +322,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
           const note = i >= 0 ? lesson.model.notes[i] : undefined;
           const ply = sans.length + i;
           return (
-            <div className="card">
+            <div className="card board-panel">
               <h3>Partie type</h3>
               <p className="muted small">Suite de la ligne principale jouée par Stockfish (ordinateur contre lui-même).</p>
               {i < 0 ? <p>Position à la fin de la ligne principale. Avance avec « Coup suivant ».</p> : (
@@ -334,7 +334,7 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
               {stage.k >= lesson.model.moves.length && (
                 <>
                   <p>{lesson.model.end}</p>
-                  <button className="primary" onClick={async () => {
+                  <button className="primary board-actions" onClick={async () => {
                     const fens: string[] = [];
                     for (let k = 0; k < sans.length; k++) { const c = positionAfter(sans, k); if (c.turn() === me) fens.push(c.fen()); }
                     const introduced = await introduceDrillCards(opening.id, fens);
@@ -348,10 +348,10 @@ export default function OpeningLessonScreen({ id, part, stage: stageParam }: { i
         })()}
 
         {stage.kind === 'done' && (
-          <div className="card good">
+          <div className="card good board-panel">
             <h3><CircleCheck aria-hidden className="ico good-text" /> Leçon terminée</h3>
             <p>Les coups {stage.extra ? 'de ces lignes' : 'de la ligne principale'} sont dans ton drill. Étapes suivantes conseillées :</p>
-            <div className="col">
+            <div className="row wrap board-actions">
               {!stage.extra && lesson.extras?.filter((x) => !x.id.startsWith('cx-')).map((x) => (
                 <button key={x.id} onClick={() => setStage({ kind: 'watch', block: extraStart(x.id), k: 0 })}>Bloc : {x.title}</button>
               ))}
