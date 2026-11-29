@@ -232,14 +232,15 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
       <div className="board-col">
         {op && <div className="theme-line"><BookOpen aria-hidden className="ico sm" /> Partie à thème : <b>{op.name}</b></div>}
         {cur.unrated && <div className="theme-line"><CircleDashed aria-hidden className="ico sm" /> Partie non comptée : sans effet sur ton niveau</div>}
-        <div className="player-line">
-          <span className="who"><span className="avatar bot"><Bot aria-hidden /></span>Maia <b className="elo">{Math.round(cur.botElo)}</b>
-            <Material info={mat} side={oppColor} me={cur.myColor} /></span>
-          {thinking && loadPct === null && <span className="muted pulse">réfléchit…</span>}
+        <div className="game-heading">
+          <div className="player-line">
+            <span className="who"><span className="avatar bot"><Bot aria-hidden /></span>Maia <b className="elo">{Math.round(cur.botElo)}</b>
+              <Material info={mat} side={oppColor} me={cur.myColor} /></span>
+            {thinking && loadPct === null && <span className="muted pulse">réfléchit…</span>}
+          </div>
+          {live && <div className="last-move">{lastMaiaSan ? <>Maia a joué : <b>{fig(lastMaiaSan)}</b></> : ''}</div>}
         </div>
-        {live
-          ? <div className="last-move">{lastMaiaSan ? <>Maia a joué : <b>{fig(lastMaiaSan)}</b></> : ''}</div>
-          : <NavBanner nav={nav} />}
+        {!live && <NavBanner nav={nav} />}
         {suite.view
           ? <Board fen={suite.view.fen} orientation={cur.myColor} movable={null} arrows={suite.view.arrows} lastMove={suite.view.lastMove} />
           : <Board fen={shown.fen()} orientation={cur.myColor} movable={canPlay ? cur.myColor : null}

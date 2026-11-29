@@ -70,7 +70,7 @@ function Lesson({ level }: { level: MateLevelId }) {
         </div>
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-panel">
           <h3>Leçon : {def.name}</h3>
           <p>{lesson.intro}</p>
           <ol className="steps">
@@ -82,7 +82,7 @@ function Lesson({ level }: { level: MateLevelId }) {
           )}
           <p className="muted small">{k === 0 ? 'Avance coup par coup avec « Coup suivant ».' : `Coup ${Math.ceil(k / 2)} : ${fig(lesson.moves.slice(0, k).map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${m.san}` : m.san)).slice(-2).join(' '))}`}
             {c.isCheckmate() && ' — échec et mat !'}</p>
-          {c.isCheckmate() && <button className="primary" onClick={() => go({ name: 'mates', level, mode: 'play' })}>À toi : exercice</button>}
+          {c.isCheckmate() && <button className="primary board-actions" onClick={() => go({ name: 'mates', level, mode: 'play' })}>À toi : exercice</button>}
         </div>
       </aside>
     </div>

@@ -259,7 +259,7 @@ export default function PlayLines({ id, sel }: { id: string; sel?: boolean }) {
           lastMove={last ? { from: last.slice(0, 2), to: last.slice(2, 4) } : null} />
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-instruction">
           <p className="muted small">Jouer les lignes · {done}/{ordered.length} validée{done > 1 ? 's' : ''} · tour {progress.round}</p>
           <p className="line-text muted">{fig(run.line.slice(0, run.ply).map((s, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + s).join(' ')) || 'Position de départ'}</p>
           {info && <p className="notice">{info}</p>}
@@ -277,14 +277,14 @@ export default function PlayLines({ id, sel }: { id: string; sel?: boolean }) {
           </div>
         )}
         {run.done && (
-          <div className={`card ${run.errors === 0 ? 'good' : ''}`} data-testid="lines-done">
+          <div className={`card board-panel ${run.errors === 0 ? 'good' : ''}`} data-testid="lines-done">
             <h3>Ligne terminée{run.errors === 0 && !run.errorsHim && <> <span className="tag st-good" data-testid="line-ok"><Check aria-hidden className="ico sm" /> sans erreur</span></>}</h3>
             {(run.errors > 0 || (run.errorsHim ?? 0) > 0) && <p className="muted" data-testid="lines-errors">{both
               ? `Erreurs : ${run.errors} de ton côté, ${run.errorsHim ?? 0} du sien`
               : `${run.errors} erreur${run.errors > 1 ? 's' : ''}`} : cette ligne est à refaire, elle reviendra en premier.</p>}
             {plan?.block && <><p><b>{fig(plan.block.title)}</b></p><p className="muted small">{fig(plainText(plan.block.intro))}</p></>}
             {plan && <><p><b>Le plan</b></p><ul className="plan" data-testid="lines-plan">{plan.plan.map((t, i) => <li key={i}>{fig(plainText(t))}</li>)}</ul></>}
-            <div className="row">
+            <div className="row board-actions">
               <button onClick={replay} data-testid="line-replay"><RotateCcw aria-hidden className="ico" />Rejouer cette ligne</button>
               <button className="primary" onClick={next} data-testid="line-next">{session ? (session.keys.length > 1 || session.loop ? 'Ligne suivante de la sélection' : 'Fin de la sélection') : 'Ligne suivante'}</button>
               <button onClick={continueGame}><PlayIcon aria-hidden className="ico" />Continuer la partie</button>

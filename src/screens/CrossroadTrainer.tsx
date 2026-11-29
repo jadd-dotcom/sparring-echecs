@@ -111,7 +111,7 @@ export default function CrossroadTrainer({ id }: { id: string }) {
           lastMove={{ from: his.from, to: his.to }} />
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-instruction">
           <p className="muted small">Carrefours · {o.name} · carte {i + 1}/{queue.length}{prog[card.id] ? '' : ' · nouvelle'}</p>
           <p data-testid="cross-last">Il vient de jouer : {lower(moveCaption(before, card.his, me))} <span className="muted small">({fig(moveLabel(card.ply, card.his))}, flèche orange)</span></p>
           {!q1 ? (
@@ -131,21 +131,21 @@ export default function CrossroadTrainer({ id }: { id: string }) {
           {q1 && !end && <h2>À toi : joue ton coup</h2>}
         </div>
         {q1 && !end && (
-          <div className="card">
+          <div className="card board-panel">
             {msg && <p className="bad-text" data-testid="cross-msg">{msg}</p>}
             {hints >= 1 && <p className="term" data-testid="cross-hint">La pièce qui vient de bouger est surlignée : que vise-t-elle ?</p>}
             {hints >= 2 && <p className="term" data-testid="cross-hint2">{fig(sentence)}</p>}
             {tries >= 2 && <p className="muted small">Le coup de ton répertoire est en flèche verte.</p>}
-            <div className="row">
+            <div className="row board-actions">
               <button disabled={hints >= 2} onClick={() => setHints(hints + 1)}><Lightbulb aria-hidden className="ico" />Indice{hints === 1 ? ' (phrase-panneau)' : ''}</button>
             </div>
           </div>
         )}
         {end && (
-          <div className={`card ${end.ok ? 'good' : 'bad'}`} data-testid="cross-result">
+          <div className={`card board-panel ${end.ok ? 'good' : 'bad'}`} data-testid="cross-result">
             <p>{end.ok ? <><CircleCheck aria-hidden className="ico good-text" /> <b>Réussi</b> : la carte reviendra plus tard.</> : <><CircleX aria-hidden className="ico bad-text" /> La carte revient demain.</>}</p>
             <p className="trap-rule" data-testid="cross-sentence"><b>Panneau :</b> {fig(sentence)}</p>
-            <div className="row">
+            <div className="row board-actions">
               <button onClick={redo} data-testid="cross-redo"><RotateCcw aria-hidden className="ico" />Refaire</button>
               <button className="primary" onClick={next} data-testid="cross-next">Suivant</button>
             </div>

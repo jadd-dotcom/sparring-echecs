@@ -49,9 +49,9 @@ function piecesFor(set: PieceSet) {
 const HIDDEN_PIECES: Record<string, () => React.JSX.Element> = Object.fromEntries(CODES.map((c) => [c, () => <div className="piece-hidden" />]));
 const PROMO: [string, string][] = [['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], ['n', 'Cavalier']];
 const COORD: React.CSSProperties = {
-  fontSize: 'clamp(var(--notation-min-size, 11px), 1.8cqw, 12px)',
+  fontSize: 'clamp(8px, 2.75cqw, 12px)',
   fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
-  color: '#28351f', backgroundColor: LIGHT,
+  color: '#11180d',
   userSelect: 'none', pointerEvents: 'none',
 };
 
@@ -136,9 +136,8 @@ export default function Board({ fen, orientation, movable, onMove, arrows = [], 
           pieces: hidePieces ? HIDDEN_PIECES : piecesFor(pieceSet),
           // Bords arrondis (l'ombre est sur .board-wrap).
           boardStyle: { display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', overflow: 'hidden', width: '100%', height: '100%', position: 'relative', borderRadius: 6 },
-          // Le fond opaque maintient le contraste des repères par-dessus les surlignages.
-          alphaNotationStyle: { ...COORD, bottom: 0, right: 1 },
-          numericNotationStyle: { ...COORD, top: 0, left: 1 },
+          alphaNotationStyle: { ...COORD, bottom: 2, right: 0 },
+          numericNotationStyle: { ...COORD, top: 0, left: 0 },
           // Pièce saisie : un peu plus grande, avec une ombre.
           draggingPieceStyle: { transform: 'scale(1.22)', filter: 'drop-shadow(0 10px 8px rgba(0,0,0,.45))' },
           draggingPieceGhostStyle: { opacity: 0.35 },

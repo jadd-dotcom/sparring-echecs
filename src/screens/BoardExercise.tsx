@@ -154,19 +154,21 @@ export function ExerciseRunner({ level, mode, chapter, seconds, onDone }: {
         <TapBoard side={level.side} coords={level.coords} highlight={q.highlight} flash={flash} compact={q.input === 'keypad'}
           onTap={q.input === 'keypad' ? undefined : (s) => answer(s)} disabled={busy || !!feedback || q.input === 'keypad'} />
       )}
-      {q.input === 'keypad' && <SquareKeypad key={answers.length} onSubmit={answer} disabled={busy || !!feedback} />}
-      {q.input === 'multi' && <SquareKeypad key={answers.length} multi onSubmit={answer} disabled={busy || !!feedback} />}
-      {q.input === 'choice' && <Choices choices={q.choices!} onPick={answer} disabled={busy || !!feedback} />}
-      {!onBoard && flash?.tone === 'show' && null}
-      {mode !== 'practice' && busy && <p className="bad-text" data-testid="correction">Réponse : {fig(expectedLabel(q))}</p>}
-      {feedback && (
-        <div className={`card ${feedback.ok ? 'good' : 'bad'}`} data-testid="explain">
-          <p>{feedback.ok ? <><CircleCheck aria-hidden className="ico good-text" /> Juste.</> : <><CircleX aria-hidden className="ico bad-text" /> Réponse : <b>{fig(expectedLabel(feedback.q))}</b>.</>}</p>
-          <p className="muted">{fig(feedback.q.explain)}</p>
-          <button className="primary" onClick={() => { setFeedback(null); setFlash(null); next(feedback.q); }}>Suivante</button>
-        </div>
-      )}
-      {mode === 'practice' && <button className="ghost" onClick={() => go({ name: 'board', view: 'lesson', chapter: level.chapter })}>Terminer l’entraînement</button>}
+      <div className="board-responses">
+        {q.input === 'keypad' && <SquareKeypad key={answers.length} onSubmit={answer} disabled={busy || !!feedback} />}
+        {q.input === 'multi' && <SquareKeypad key={answers.length} multi onSubmit={answer} disabled={busy || !!feedback} />}
+        {q.input === 'choice' && <Choices choices={q.choices!} onPick={answer} disabled={busy || !!feedback} />}
+        {!onBoard && flash?.tone === 'show' && null}
+        {mode !== 'practice' && busy && <p className="bad-text" data-testid="correction">Réponse : {fig(expectedLabel(q))}</p>}
+        {feedback && (
+          <div className={`card board-feedback ${feedback.ok ? 'good' : 'bad'}`} data-testid="explain">
+            <p>{feedback.ok ? <><CircleCheck aria-hidden className="ico good-text" /> Juste.</> : <><CircleX aria-hidden className="ico bad-text" /> Réponse : <b>{fig(expectedLabel(feedback.q))}</b>.</>}</p>
+            <p className="muted">{fig(feedback.q.explain)}</p>
+            <button className="primary" onClick={() => { setFeedback(null); setFlash(null); next(feedback.q); }}>Suivante</button>
+          </div>
+        )}
+        {mode === 'practice' && <button className="ghost" onClick={() => go({ name: 'board', view: 'lesson', chapter: level.chapter })}>Terminer l’entraînement</button>}
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { fig } from '../lib/notation';
 import Board, { type BoardArrow } from '../Board';
 import { db, type Game } from '../db';
@@ -209,9 +209,9 @@ export default function Review({ id }: { id: number }) {
       <div className="board-col">
         <MaterialRow info={mat} side={game.myColor === 'w' ? 'b' : 'w'} me={game.myColor} name={opp.charAt(0).toUpperCase() + opp.slice(1)} />
         <div className="review-board">
-          <div className="evalbar" style={{ flexDirection: whiteBottom ? 'column' : 'column-reverse' }} aria-label={`Évaluation ${bar.label}`}>
-            <div className="white" style={{ height: `${bar.wpWhite}%`, marginTop: whiteBottom ? 'auto' : 0, marginBottom: whiteBottom ? 0 : 'auto' }} />
-            <span className="lbl" style={{ [bar.wpWhite >= 50 === whiteBottom ? 'bottom' : 'top']: 2, color: bar.wpWhite >= 50 ? '#333' : '#eee' }}>{bar.label}</span>
+          <div className={`evalbar${whiteBottom ? ' white-at-end' : ''}`} style={{ '--eval-share': `${bar.wpWhite}%` } as CSSProperties} aria-label={`Évaluation ${bar.label}`}>
+            <div className="white" />
+            <span className={`lbl${bar.wpWhite >= 50 === whiteBottom ? ' at-end' : ''}`} style={{ color: bar.wpWhite >= 50 ? '#333' : '#eee' }}>{bar.label}</span>
           </div>
           {suite.view
             ? <Board fen={suite.view.fen} orientation={game.myColor} movable={null} arrows={suite.view.arrows} lastMove={suite.view.lastMove} />
@@ -219,13 +219,6 @@ export default function Review({ id }: { id: number }) {
               onMove={onRetryMove} arrows={arrows} highlight={highlight} badges={badges} lastMove={retryOn ? null : pe ? { from: pe.uci.slice(0, 2), to: pe.uci.slice(2, 4) } : null} />}
         </div>
         <MaterialRow info={mat} side={game.myColor} me={game.myColor} name="Toi" />
-        <p className="move-sentence">
-          {pe && cls ? <><ClassBadge cls={cls} size={22} className="class-badge inline" />{' '}
-            {askThought ? moveSentence(fig(pe.san), cls, null, null, null)
-              : moveSentence(fig(pe.san), cls, pe.bestSan ? fig(pe.bestSan) : null, mine(ply) ? reason : null, mine(ply) && reason && a?.detail ? MOTIF_LABEL[a.detail.motif] : null)}{' '}
-            <span className="muted small">({mine(ply) ? 'ton coup' : opp})</span></>
-            : <span className="muted">Touche un coup ou utilise les flèches.</span>}
-        </p>
         <div className="nav row">
           <button aria-label="Début" onClick={() => { setRetry(null); setPly(-1); }}><ChevronsLeft aria-hidden /></button>
           <button aria-label="Coup précédent" onClick={() => { setRetry(null); setPly(Math.max(-1, ply - 1)); }}><ChevronLeft aria-hidden /></button>
@@ -236,6 +229,13 @@ export default function Review({ id }: { id: number }) {
         </div>
       </div>
       <aside className="side-col">
+        <p className="move-sentence">
+          {pe && cls ? <><ClassBadge cls={cls} size={22} className="class-badge inline" />{' '}
+            {askThought ? moveSentence(fig(pe.san), cls, null, null, null)
+              : moveSentence(fig(pe.san), cls, pe.bestSan ? fig(pe.bestSan) : null, mine(ply) ? reason : null, mine(ply) && reason && a?.detail ? MOTIF_LABEL[a.detail.motif] : null)}{' '}
+            <span className="muted small">({mine(ply) ? 'ton coup' : opp})</span></>
+            : <span className="muted">Touche un coup ou utilise les flèches.</span>}
+        </p>
         {suite.panel}
         {askThought && explain}
         {!askThought && !retryOn && (

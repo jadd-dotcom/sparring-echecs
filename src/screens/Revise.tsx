@@ -157,7 +157,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
           onMove={onMove} arrows={arrows} />
       </div>
       <aside className="side-col">
-        <div className="card">
+        <div className="card board-instruction">
           <div className="muted">{queue.length} position{queue.length > 1 ? 's' : ''} restante{queue.length > 1 ? 's' : ''}</div>
           <h2><BookOpen aria-hidden className="ico book-ico" /> {openingName[card.openingId!] ?? 'Répertoire'}</h2>
           <p>Joue le coup de ton répertoire ({card.myColor === 'w' ? 'Blancs' : 'Noirs'}).{card.due === DUE_NEW && <> <span className="tag">nouvelle</span></>}</p>
@@ -165,11 +165,11 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
           {checking && <p className="pulse">Vérification…</p>}
         </div>
         {outcome && (
-          <div className={`card ${outcome.ok ? 'good' : 'bad'}`}>
+          <div className={`card board-panel ${outcome.ok ? 'good' : 'bad'}`}>
             {outcome.ok
               ? <p><CircleCheck aria-hidden className="ico good-text" /> Juste ! <b>{fig(outcome.san)}</b> est bien dans ton répertoire.</p>
               : <p><CircleX aria-hidden className="ico bad-text" /> <b>{fig(outcome.san)}</b> n’est pas ton coup de répertoire. Prévu : <b>{fig(card.acceptSan?.join(' ou ') ?? '')}</b> (flèche verte). Tu la reverras demain.</p>}
-            <button className="primary" onClick={nextCard}>Suivante</button>
+            <button className="primary board-actions" onClick={nextCard}>Suivante</button>
           </div>
         )}
       </aside>

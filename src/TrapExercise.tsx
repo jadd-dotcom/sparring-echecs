@@ -153,7 +153,7 @@ export default function TrapExercise({ trap, mode, onDone, actions, notice, head
       <aside className="side-col">
         {suite.panel}
         {notice}
-        <div className="card">
+        <div className="card board-instruction">
           <p className="muted small">{head ? `${head} · ` : ''}{mode === 'defend' ? 'Défends-toi' : 'Punis-le'} · {trap.name} · tu as les {me === 'w' ? 'Blancs' : 'Noirs'}</p>
           <h2 data-testid="trap-prompt">{prompt}</h2>
           <p data-testid="trap-last">Il vient de jouer : {lower(lastCap)} <span className="muted small">(flèche orange)</span></p>
@@ -161,12 +161,12 @@ export default function TrapExercise({ trap, mode, onDone, actions, notice, head
             onClick={() => suite.open(p.start, mode === 'defend' ? trap.line : [...trap.line, trap.blunder], me, 'La partie jusqu’ici')} />
         </div>
         {phase === 'play' && (
-          <div className="card">
+          <div className="card board-panel">
             {checking && <p className="pulse">Vérification par Stockfish…</p>}
             {msg && !checking && <p className="bad-text" data-testid="trap-msg"><CircleX aria-hidden className="ico sm" /> {msg}</p>}
             {hints >= 1 && <p className="term" data-testid="trap-hint">{mode === 'defend' ? trap.hintDefend : trap.hintPunish}</p>}
             {hints >= 2 && <p className="muted small" data-testid="trap-hint2">La pièce à jouer est surlignée.</p>}
-            <div className="row">
+            <div className="row board-actions">
               <button disabled={hints >= 2 || checking} onClick={() => setHints((h) => h + 1)}><Lightbulb aria-hidden className="ico" />Indice{hints === 1 ? ' (pièce à jouer)' : ''}</button>
               <button disabled={(tries < 2 && hints < 2) || checking} onClick={showSolution} title="Après 2 essais ratés ou 2 indices">Solution</button>
             </div>
@@ -174,7 +174,7 @@ export default function TrapExercise({ trap, mode, onDone, actions, notice, head
           </div>
         )}
         {phase !== 'play' && (
-          <div className={`card ${phase === 'won' ? 'good' : 'bad'}`} data-testid="trap-result">
+          <div className={`card board-panel ${phase === 'won' ? 'good' : 'bad'}`} data-testid="trap-result">
             {phase === 'won' && <p><CircleCheck aria-hidden className="ico good-text" /> <b>{mode === 'defend' ? 'Bien défendu' : 'Bien puni'}{tries === 0 && hints === 0 ? ', sans indice' : ''} !</b></p>}
             {phase === 'fell' && <p><CircleX aria-hidden className="ico bad-text" /> <b>Tu es tombé dans le piège.</b> La suite se joue sur l’échiquier.</p>}
             {phase === 'solved' && <p><CircleX aria-hidden className="ico bad-text" /> Solution : {lower(moveCaption(startFen, solutionUci, me))}</p>}
@@ -186,7 +186,7 @@ export default function TrapExercise({ trap, mode, onDone, actions, notice, head
               {mode === 'punish' && <SuiteButton label="Voir la punition" testId="trap-suite-punish" onClick={() => suite.open(startFen, trap.punish, me, 'La punition')} />}
             </div>
             <Notation><p>{fig([...trap.line, trap.blunder, ...trap.punish].map((s, i) => (i % 2 === 0 ? `${i / 2 + 1}. ${s}` : s)).join(' '))}</p></Notation>
-            <div className="row">
+            <div className="row board-actions">
               <button onClick={restart} data-testid="trap-restart"><RotateCcw aria-hidden className="ico" />Refaire</button>
               {actions}
             </div>

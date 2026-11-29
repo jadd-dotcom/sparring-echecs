@@ -99,7 +99,7 @@ function TrapLesson({ trapId, progress }: { trapId: string; progress?: TrapProgr
           <SuiteButton testId="trap-lesson-suite" onClick={() => suite.open(p.start, [...trap.line, trap.blunder, ...trap.punish], p.victim, trap.name)} />
           <p className="trap-rule" data-testid="trap-rule"><b>Règle :</b> {trap.rule}</p>
         </div>
-        <div className="row">
+        <div className="row actions">
           <button className="primary" onClick={() => go({ name: 'traps', id: trap.id, mode: 'defend' })} data-testid="trap-defend"><Shield aria-hidden className="ico" />Défends-toi</button>
           <button className="primary" onClick={() => go({ name: 'traps', id: trap.id, mode: 'punish' })} data-testid="trap-punish"><Swords aria-hidden className="ico" />Punis-le</button>
         </div>

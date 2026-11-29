@@ -114,7 +114,7 @@ export default function ReviseMistake({ card, remaining, onNext, onResult }: {
       </div>
       <aside className="side-col">
         {suite.panel}
-        <div className="card revise-head">
+        <div className="card revise-head board-instruction">
           <p className="muted small" data-testid="origin">
             {origin ? <>{origin.source}{origin.opponent ? <> · contre <b>{origin.opponent}</b></> : null}{origin.date ? <> · {fmtDate(origin.date)}</> : null}
               {origin.ply !== undefined ? <> · coup {moveNo(origin.ply)}</> : null}</> : '…'}
@@ -128,14 +128,14 @@ export default function ReviseMistake({ card, remaining, onNext, onResult }: {
           </label>
         </div>
         {!end && (
-          <div className="card">
+          <div className="card board-panel">
             {checking && <p className="pulse">Vérification par Stockfish…</p>}
             {lastTry && !checking && (
               <p className="bad-text" data-testid="try-msg"><CircleX aria-hidden className="ico sm" /> {fig(lastTry.san)} n’est pas mieux (−{Math.round(lastTry.drop)} pts). Essaie encore.</p>
             )}
             {hints >= 1 && <p className="term" data-testid="hint">{detail === undefined ? 'Recherche de l’indice…' : detail ? motifHint(detail, card.fen, card.playedUci) : 'Pas d’indice disponible.'}</p>}
             {hints >= 2 && <p className="muted small" data-testid="hint2">La pièce à jouer est surlignée.</p>}
-            <div className="row">
+            <div className="row board-actions">
               <button disabled={hints >= 2 || checking} onClick={() => setHints((h) => h + 1)}><Lightbulb aria-hidden className="ico" />Indice{hints === 1 ? ' (pièce à jouer)' : ''}</button>
               <button disabled={!canSolution || checking} onClick={() => finish({ solved: false })}
                 title="Après 2 essais ratés ou 2 indices">Solution</button>
@@ -145,7 +145,7 @@ export default function ReviseMistake({ card, remaining, onNext, onResult }: {
           </div>
         )}
         {end && (
-          <div className={`card ${end.solved && failed === 0 && hints <= 1 ? 'good' : 'bad'}`} data-testid="revise-result">
+          <div className={`card board-panel ${end.solved && failed === 0 && hints <= 1 ? 'good' : 'bad'}`} data-testid="revise-result">
             {end.solved
               ? <p><CircleCheck aria-hidden className="ico good-text" /> {end.byUser!.uci === card.bestUci ? <>Bien joué : <b>{fig(end.byUser!.san)}</b>, le meilleur coup.</>
                 : <>Bien joué : <b>{fig(end.byUser!.san)}</b> est presque aussi bon que {fig(card.bestSan)} (−{end.byUser!.drop.toFixed(1)} pts).</>}</p>
@@ -165,7 +165,7 @@ export default function ReviseMistake({ card, remaining, onNext, onResult }: {
               );
             })() : <p className="pulse muted">Explication en cours de calcul…</p>}
             <p className="muted small">{end.solved && failed === 0 && hints <= 1 ? 'Réussie du premier coup : la position reviendra plus tard.' : 'La position reviendra demain.'}</p>
-            <div className="row">
+            <div className="row board-actions">
               <button className="primary" onClick={() => { suite.close(); onNext(); }}>Suivante</button>
               <button onClick={() => { suite.close(); setExploring(true); }} data-testid="explore-btn"><Compass aria-hidden className="ico" />Explorer</button>
             </div>
