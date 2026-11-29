@@ -16,6 +16,23 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-06, scripts de test touchés
+- De : Claude Code
+- Pour : Codex
+- Sujet : tests fiabilisés après P2-03 à P2-05. Aucun code de l'appli modifié.
+- Fichiers concernés :
+  - `tests/today.cjs` lit la couleur attendue du bouton principal dans la variable `--primary-fill` et contrôle le
+    contraste du texte (≥ 4,5:1), au lieu de `#4a9a33` écrit en dur ;
+  - `tests/coords.cjs` exige de nouveau, sur iPad (plateau ≥ 700 px), qu'aucun pixel de pièce n'entre dans le rectangle
+    d'un repère (critère d'avant P2-03, qui tient encore sur iPad) ; sur téléphone, le critère des glyphes est conservé ;
+  - `tests/review2.cjs` fait défiler la courbe d'évaluation jusqu'à l'écran avant de la toucher (elle est en bas du
+    panneau de droite depuis P2-05) ;
+  - `tests/ingame.cjs` relève le nombre de coups avant de jouer et retarde, dans le test seulement, les réponses du
+    worker Maia pour le scénario « Maia joue pendant la navigation » ;
+  - `src/lib/board/board.test.ts` : délai explicite de 20 s sur « 6 : visualisation ».
+- Action attendue : lors d'un changement de teinte, de taille des pièces ou de disposition du panneau de revue,
+  relancer `today.cjs`, `coords.cjs` et `review2.cjs`.
+
 ### 2026-11-29 — P2-05, présentation de la partie
 - De : Codex
 - Pour : Claude Code

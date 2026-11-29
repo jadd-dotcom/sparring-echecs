@@ -44,8 +44,12 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(/♕g4 est une gaffe : après ton coup, son fou prend ta dame g4 \(pièce laissée en prise\)\. Meilleur : /.test(sentence), 'phrase en mots : ' + sentence.replace(/\s+/g, ' '));
   await p.screenshot({ path: OUT + '/r2-1-revue.png' });
 
-  // Tap sur la courbe → coup
+  // Tap sur la courbe → coup. Depuis P2-05, la courbe est en bas du panneau de droite, qui défile : on la fait venir à
+  // l'écran avant de lire sa position (sinon le clic tombait hors de l'écran) (P2-06).
+  await p.locator('svg.evalcurve').scrollIntoViewIfNeeded();
   const box = await p.locator('svg.evalcurve').boundingBox();
+  const vp = p.viewportSize();
+  assert(box.y >= 0 && box.y + box.height <= vp.height, 'courbe entièrement visible après défilement du panneau');
   await p.mouse.click(box.x + box.width * 0.99, box.y + box.height / 2);
   await p.waitForTimeout(300);
   assert(/Bxg4|♗xg4/.test(await p.locator('.move-sentence').innerText()), 'tap en fin de courbe : dernier coup (2… ♗xg4)');

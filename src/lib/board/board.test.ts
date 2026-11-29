@@ -92,7 +92,13 @@ describe('questions exactes', () => {
     const g1 = many('5', 600).find((q) => q.input === 'multi' && q.prompt.includes('g1'));
     if (g1) expect([...(g1.expected as string[])].sort()).toEqual(['e2', 'f3', 'h3']);
   });
-  it('6 : visualisation (suite légale de la bonne longueur ; réponse = position réelle)', () => {
+  // Délai explicite : ce test génère 480 questions (6 niveaux × 80, de 2 à 16 demi-coups, soit 3 840 coups) et les rejoue
+  // avec chess.js pour les vérifier. Mesuré le 29/11/2026 : 742 à 899 ms dans la suite complète (10 lancements), dont
+  // environ 70 % pour la génération (visuSequence et visuQuestion rejouent la suite en notation SAN) et 30 % pour la
+  // vérification. Calcul purement processeur, sans préparation recalculée : sur une machine chargée, avec les 49 fichiers
+  // en parallèle, il a dépassé la limite par défaut de Vitest (5 000 ms) deux fois chez Codex. Dans l'appli, une question
+  // seule prend moins de 2 ms. 20 000 ms laissent une marge large, comme pour signposts.test.ts.
+  it('6 : visualisation (suite légale de la bonne longueur ; réponse = position réelle)', { timeout: 20_000 }, () => {
     for (const id of ['6-2', '6-4', '6-6', '6-8', '6-12', '6-16']) for (const q of many(id, 80)) {
       const plies = L(id).plies!;
       expect(q.moves).toHaveLength(plies);
