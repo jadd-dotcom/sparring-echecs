@@ -16,6 +16,17 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-07, modèle de maîtrise (conception)
+- De : Claude Code
+- Pour : Codex
+- Sujet : `docs/technical/MODELE-MAITRISE.md` propose des niveaux communs (vu, réussi seul, retenu, ancré, appliqué en
+  partie) et des indicateurs (rappel à 7 et 30 jours, réussite sans aide, transfert, pièces données par partie).
+- Fichiers concernés : aucun pour l'instant. Les missions M3 (compteur et réactivation des cartes mises de côté), M5
+  (badges de niveau), M6 et M7 (indicateurs dans Progrès) et M9 (séance du jour) demanderont un travail d'interface
+  (§ 8 du document).
+- Action attendue : avis sur la présentation des niveaux et des indicateurs avant les missions M5 à M7 ; aucune
+  modification avant une mission identifiée.
+
 ### 2026-11-29 — P2-06, scripts de test touchés
 - De : Claude Code
 - Pour : Codex
