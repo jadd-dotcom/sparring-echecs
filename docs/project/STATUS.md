@@ -24,7 +24,9 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P1-03 | Audit design et ergonomie (Codex) | `docs/design/UX-AUDIT.md` ; PR #42. |
 | P2-01 | Onglet Lignes lisible et utilisable (Codex) | PR #43, vérifiée sur l'iPad du propriétaire. |
 | P2-02 | Export clair sur iPad (Claude Code) | PR #44, vérifiée sur l’iPad du propriétaire. |
+| P2-03 | Contrastes et cibles tactiles (Codex) | PR #45, vérifiée sur l’iPad du propriétaire. |
 | P2-04 | L’échiquier d’abord (Codex) | PR #46 fusionnée. Le propriétaire a validé le grand plateau en portrait. |
+| P2-05 | Écran de partie lisible (Codex) | PR #47, vérifiée sur l’iPad du propriétaire. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -38,11 +40,14 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-05 — Écran de partie lisible. Rendre visibles les commandes autour du plateau en portrait et utiliser la hauteur en paysage.
+P2-06 — Tests fiabilisés : délai explicite pour le test lent de `board.test.ts`, attente de Maia fiable dans
+`tests/ingame.cjs`, couleur lue dans la feuille de style dans `tests/today.cjs`, `tests/review2.cjs` adapté au panneau
+de revue, contrôle d'avant P2-03 rétabli sur iPad dans `tests/coords.cjs`. Passe complète des 38 scripts `tests/*.cjs`,
+trois fois chacun. PR « P2-06 : tests fiabilisés », soumise à validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-05 par le directeur de projet, puis vérification de l’écran de partie sur l’iPad du propriétaire.
-Travail des PR #35 à #40 conservé (D-011).
+Validation de P2-06 par le directeur de projet ; décision sur les parcours à ajouter au contrôle automatique (proposés
+dans le rapport de P2-06). Travail des PR #35 à #40 conservé (D-011).

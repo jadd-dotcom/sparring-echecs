@@ -1,6 +1,7 @@
 // Navigation par onglets et « Aujourd'hui » : chip niveau, Réglages (roue dentée), objectif compact, séance du jour
 // (5 étapes, « Continuer », étape cochée au retour), retour = écran parent, onglets Jouer / Entraînement / Progrès,
-// révision plafonnée, bouton principal #4a9a33 (texte blanc gras ≥ 18 px), cibles ≥ 44 px (iPhone émulé).
+// révision plafonnée, bouton principal à la couleur de la variable --primary-fill (texte blanc gras ≥ 18 px, contraste
+// ≥ 4,5:1), cibles ≥ 44 px (iPhone émulé).
 const { chromium, devices } = require('playwright');
 const OUT = process.argv[2];
 const URL = process.argv[3] || 'http://localhost:4173/sparring-echecs/';
@@ -31,8 +32,22 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(steps.length === 5 && /Échauffement échiquier/.test(steps[0]) && /piège/.test(steps[1]) && /Lis la menace/.test(steps[2]) && /Révision/.test(steps[3]) && /partie contre Maia/.test(steps[4]), 'séance du jour en 5 étapes');
   assert(steps.every((s) => /\d+ min/.test(s)), 'chaque étape avec sa durée');
   assert(/^Continuer : Échauffement échiquier/.test((await p.getByTestId('continue').innerText()).trim()), '« Continuer : Échauffement échiquier »');
-  const st = await p.getByTestId('continue').evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundColor, color: s.color, size: parseFloat(s.fontSize), weight: Number(s.fontWeight) }; });
-  assert(st.bg === 'rgb(74, 154, 51)' && st.color === 'rgb(255, 255, 255)' && st.size >= 18 && st.weight >= 700, `bouton principal #4a9a33, texte blanc gras ≥ 18 px (${JSON.stringify(st)})`);
+  // Couleur attendue lue dans la feuille de style (variable --primary-fill), et non écrite en dur : un changement de teinte
+  // ne casse pas le test ; le contraste du texte reste contrôlé.
+  const st = await p.getByTestId('continue').evaluate((e) => {
+    const s = getComputedStyle(e);
+    const probe = document.createElement('div');
+    probe.style.backgroundColor = 'var(--primary-fill)';
+    document.body.appendChild(probe);
+    const fill = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const rgb = (c) => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+    const lum = (c) => { const [r, g, b] = rgb(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const [l1, l2] = [lum(s.color), lum(s.backgroundColor)].sort((a, b) => b - a);
+    return { bg: s.backgroundColor, fill, variable: getComputedStyle(document.documentElement).getPropertyValue('--primary-fill').trim(), color: s.color, size: parseFloat(s.fontSize), weight: Number(s.fontWeight), contrast: Math.round(((l1 + 0.05) / (l2 + 0.05)) * 100) / 100 };
+  });
+  assert(st.variable !== '' && st.bg === st.fill && st.color === 'rgb(255, 255, 255)' && st.contrast >= 4.5 && st.size >= 18 && st.weight >= 700,
+    `bouton principal à la couleur --primary-fill (${st.variable}), texte blanc gras ≥ 18 px, contraste ${st.contrast}:1 (${JSON.stringify(st)})`);
   const small = await p.evaluate(() => [...document.querySelectorAll('button, a.tab')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()));
   assert(small.length === 0, 'cibles ≥ 44 px ' + small.join(' | '));
   const tabs = await p.locator('.tabbar .tab').allInnerTexts();

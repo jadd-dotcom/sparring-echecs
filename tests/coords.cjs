@@ -189,7 +189,11 @@ async function measure(p, set) {
           assert(r.correctSet && r.checked === 16 * 12 && r.clipped.length === 0 && r.rad > 0
             && r.minFont >= (r.width < 300 ? 8 : 9.5) && r.maxFont <= 12 && r.transparent,
           `${name} · 16 repères de ${r.minFont.toFixed(1)} à ${r.maxFont.toFixed(1)} px, fond transparent, aucun rognage ${r.clipped.join(', ')}`);
-          assert(r.overlaps.length === 0, `${name} · plateau ${r.width.toFixed(1)} px, recouvrements réels ${JSON.stringify(r.overlaps)} (${r.underBounds} pixels sous les rectangles)`);
+          // Critère d'avant P2-03 (aucun pixel de pièce dans le rectangle du repère) rétabli sur iPad (plateau ≥ 700 px), où il
+          // tient encore. Sur téléphone, les pièces à 88 % de la case (P2-04) laissent quelques pixels d'anticrénelage dans
+          // ce rectangle sans toucher les glyphes : on y contrôle les recouvrements réels des glyphes (P2-06).
+          assert(r.overlaps.length === 0 && (r.width < 700 || r.underBounds === 0),
+            `${name} · plateau ${r.width.toFixed(1)} px, recouvrements réels ${JSON.stringify(r.overlaps)} (${r.underBounds} pixels sous les rectangles${r.width >= 700 ? ', 0 exigé sur iPad' : ''})`);
           if (dname === 'iPad paysage' && side === 'Blancs') {
             const box = await p.locator('[data-square="a1"]').boundingBox();
             await p.screenshot({ path: `${OUT}/coords-${set}.png`, clip: { x: box.x, y: box.y - 3 * box.height, width: 4 * box.width, height: 4 * box.height } });
