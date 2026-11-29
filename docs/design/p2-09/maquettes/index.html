@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparring Échecs · Propositions artistiques</title>
+  <link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+  <div class="ancre" id="cabinet-aujourdhui" data-direction="cabinet" data-vue="aujourdhui"></div>
+  <div class="ancre" id="cabinet-aujourdhui-clair" data-direction="cabinet" data-vue="aujourdhui" data-clair></div>
+  <div class="ancre" id="cabinet-partie" data-direction="cabinet" data-vue="partie"></div>
+  <div class="ancre" id="cabinet-partie-clair" data-direction="cabinet" data-vue="partie" data-clair></div>
+  <div class="ancre" id="cabinet-revision" data-direction="cabinet" data-vue="revision"></div>
+  <div class="ancre" id="cabinet-revision-clair" data-direction="cabinet" data-vue="revision" data-clair></div>
+  <div class="ancre" id="ardoise-aujourdhui" data-direction="ardoise" data-vue="aujourdhui"></div>
+  <div class="ancre" id="ardoise-aujourdhui-clair" data-direction="ardoise" data-vue="aujourdhui" data-clair></div>
+  <div class="ancre" id="ardoise-partie" data-direction="ardoise" data-vue="partie"></div>
+  <div class="ancre" id="ardoise-partie-clair" data-direction="ardoise" data-vue="partie" data-clair></div>
+  <div class="ancre" id="ardoise-revision" data-direction="ardoise" data-vue="revision"></div>
+  <div class="ancre" id="ardoise-revision-clair" data-direction="ardoise" data-vue="revision" data-clair></div>
+  <div class="ancre" id="atelier-aujourdhui" data-direction="atelier" data-vue="aujourdhui"></div>
+  <div class="ancre" id="atelier-aujourdhui-clair" data-direction="atelier" data-vue="aujourdhui" data-clair></div>
+  <div class="ancre" id="atelier-partie" data-direction="atelier" data-vue="partie"></div>
+  <div class="ancre" id="atelier-partie-clair" data-direction="atelier" data-vue="partie" data-clair></div>
+  <div class="ancre" id="atelier-revision" data-direction="atelier" data-vue="revision"></div>
+  <div class="ancre" id="atelier-revision-clair" data-direction="atelier" data-vue="revision" data-clair></div>
+  <main class="directory screen">
+    <h1>Propositions artistiques</h1>
+    <div class="directory-grid">
+        <section class="card">
+          <h2>Le Cabinet</h2>
+          <ul><li><a href="#cabinet-aujourdhui">Aujourd’hui · sombre</a><a href="#cabinet-aujourdhui-clair">Aujourd’hui · clair</a></li><li><a href="#cabinet-partie">Partie · sombre</a><a href="#cabinet-partie-clair">Partie · clair</a></li><li><a href="#cabinet-revision">Révision · sombre</a><a href="#cabinet-revision-clair">Révision · clair</a></li></ul>
+        </section>
+        <section class="card">
+          <h2>Ardoise</h2>
+          <ul><li><a href="#ardoise-aujourdhui">Aujourd’hui · sombre</a><a href="#ardoise-aujourdhui-clair">Aujourd’hui · clair</a></li><li><a href="#ardoise-partie">Partie · sombre</a><a href="#ardoise-partie-clair">Partie · clair</a></li><li><a href="#ardoise-revision">Révision · sombre</a><a href="#ardoise-revision-clair">Révision · clair</a></li></ul>
+        </section>
+        <section class="card">
+          <h2>L’Atelier</h2>
+          <ul><li><a href="#atelier-aujourdhui">Aujourd’hui · sombre</a><a href="#atelier-aujourdhui-clair">Aujourd’hui · clair</a></li><li><a href="#atelier-partie">Partie · sombre</a><a href="#atelier-partie-clair">Partie · clair</a></li><li><a href="#atelier-revision">Révision · sombre</a><a href="#atelier-revision-clair">Révision · clair</a></li></ul>
+        </section></div>
+  </main>
+
+  <div class="today screen">
+    <header class="identity">
+      <span class="brand"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l2 5-3 4 3 3v3H7v-3l3-3-3-4zm-3 19h12M10 8h4"/></svg> Sparring Échecs</span>
+      <button type="button" class="control secondary settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3 4 0 .7 3 2 .9 2.6-1.5 2 3.4-2.4 1.9v2.6l2.4 1.9-2 3.4-2.6-1.5-2 .9-.7 3h-4l-.7-3-2-.9-2.6 1.5-2-3.4 2.4-1.9v-2.6L2.7 8.8l2-3.4 2.6 1.5 2-.9z"/><circle cx="12" cy="12" r="3"/></svg>Réglages</button>
+    </header>
+    <main class="today-content">
+      <header class="page-title">
+        <div><p class="today-date muted">Dimanche 29 novembre</p><h1>Aujourd’hui</h1></div>
+        <span class="session-time"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Encore environ 25 min</span>
+      </header>
+      <div class="today-grid">
+        <section class="card next-task" aria-labelledby="next-title">
+          <p class="eyebrow">Prochaine étape</p>
+          <h2 id="next-title">Révision</h2>
+          <p class="muted">9 cartes aujourd’hui <span class="state" data-state="new"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> 2 nouvelles</span></p>
+          <button type="button" class="control primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>Continuer</button>
+        </section>
+        <section class="plan" aria-labelledby="plan-title">
+          <h2 id="plan-title">Ta séance du jour</h2>
+          <ol class="steps"><li class="step done"><button type="button" class="step-target"><span class="step-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span class="step-copy"><strong>Échauffement échiquier</strong><span class="muted">Les cases les plus faibles</span></span><span class="duration muted">3 min</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
+<li class="step done"><button type="button" class="step-target"><span class="step-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span class="step-copy"><strong>Un piège d’ouverture</strong><span class="muted">Gambit Englund</span></span><span class="duration muted">4 min</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
+<li class="step done"><button type="button" class="step-target"><span class="step-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span class="step-copy"><strong>Lis la menace</strong><span class="muted">3 positions terminées</span></span><span class="duration muted">5 min</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
+<li class="step current"><button type="button" class="step-target"><span class="step-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></span><span class="step-copy"><strong>Révision</strong><span class="muted">9 cartes aujourd’hui</span></span><span class="duration muted">10 min</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li>
+<li class="step next"><button type="button" class="step-target"><span class="step-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/></svg></span><span class="step-copy"><strong>Une partie contre Maia</strong><span class="muted">Sans aide</span></span><span class="duration muted">15 min</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></li></ol>
+        </section>
+        <section class="card goal" aria-labelledby="goal-title">
+          <p class="eyebrow">Objectif en cours</p>
+          <h2 id="goal-title">Ne rien donner</h2>
+          <p class="muted">Avant de jouer, regarde si une de tes pièces peut être prise gratuitement.</p>
+          <button type="button" class="control secondary">Voir l’objectif</button>
+        </section>
+      </div>
+    </main>
+    <nav class="tabs" aria-label="Navigation principale"><button type="button" class="tab" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/></svg><span>Aujourd’hui</span></button><button type="button" class="tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l2 5-3 4 3 3v3H7v-3l3-3-3-4zm-3 19h12M10 8h4"/></svg><span>Jouer</span></button><button type="button" class="tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg><span>Ouvertures</span></button><button type="button" class="tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 11v2"/></svg><span>Entraînement</span></button><button type="button" class="tab"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M7 15l4-4 3 2 5-6"/></svg><span>Progrès</span></button></nav>
+  </div>
+
+  <div class="game screen">
+    <header class="back-row"><button type="button" class="control secondary back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Jouer</button></header>
+    <main class="game-layout" aria-label="Partie à thème">
+      <figure class="board" role="img" aria-label="Position après 5. Fou d3, vue des Noirs. Les Noirs ont le trait.">
+        <span class="square light" data-square="h1"><span class="piece" data-piece="wR"></span><span class="coord rank">1</span></span>
+        <span class="square dark" data-square="g1"><span class="piece" data-piece="wN"></span></span>
+        <span class="square light origin" data-square="f1"></span>
+        <span class="square dark" data-square="e1"><span class="piece" data-piece="wK"></span></span>
+        <span class="square light" data-square="d1"><span class="piece" data-piece="wQ"></span></span>
+        <span class="square dark" data-square="c1"></span>
+        <span class="square light" data-square="b1"></span>
+        <span class="square dark" data-square="a1"><span class="piece" data-piece="wR"></span></span>
+        <span class="square dark" data-square="h2"><span class="piece" data-piece="wP"></span><span class="coord rank">2</span></span>
+        <span class="square light" data-square="g2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="f2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="e2"></span>
+        <span class="square dark" data-square="d2"></span>
+        <span class="square light" data-square="c2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="b2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="a2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="h3"><span class="coord rank">3</span></span>
+        <span class="square dark" data-square="g3"></span>
+        <span class="square light" data-square="f3"></span>
+        <span class="square dark" data-square="e3"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light destination" data-square="d3"><span class="piece" data-piece="wB"></span></span>
+        <span class="square dark" data-square="c3"><span class="piece" data-piece="wN"></span></span>
+        <span class="square light" data-square="b3"></span>
+        <span class="square dark" data-square="a3"></span>
+        <span class="square dark" data-square="h4"><span class="coord rank">4</span></span>
+        <span class="square light" data-square="g4"></span>
+        <span class="square dark" data-square="f4"><span class="piece" data-piece="wB"></span></span>
+        <span class="square light" data-square="e4"></span>
+        <span class="square dark" data-square="d4"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="c4"></span>
+        <span class="square dark" data-square="b4"></span>
+        <span class="square light" data-square="a4"></span>
+        <span class="square light" data-square="h5"><span class="coord rank">5</span></span>
+        <span class="square dark" data-square="g5"></span>
+        <span class="square light" data-square="f5"><span class="piece" data-piece="bB"></span></span>
+        <span class="square dark" data-square="e5"></span>
+        <span class="square light" data-square="d5"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="c5"></span>
+        <span class="square light" data-square="b5"></span>
+        <span class="square dark" data-square="a5"></span>
+        <span class="square dark" data-square="h6"><span class="coord rank">6</span></span>
+        <span class="square light" data-square="g6"></span>
+        <span class="square dark" data-square="f6"><span class="piece" data-piece="bN"></span></span>
+        <span class="square light" data-square="e6"></span>
+        <span class="square dark" data-square="d6"></span>
+        <span class="square light" data-square="c6"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="b6"></span>
+        <span class="square light" data-square="a6"></span>
+        <span class="square light" data-square="h7"><span class="piece" data-piece="bP"></span><span class="coord rank">7</span></span>
+        <span class="square dark" data-square="g7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="f7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="e7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="d7"></span>
+        <span class="square dark" data-square="c7"></span>
+        <span class="square light" data-square="b7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="a7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="h8"><span class="piece" data-piece="bR"></span><span class="coord rank">8</span><span class="coord file">h</span></span>
+        <span class="square light" data-square="g8"><span class="coord file">g</span></span>
+        <span class="square dark" data-square="f8"><span class="piece" data-piece="bB"></span><span class="coord file">f</span></span>
+        <span class="square light" data-square="e8"><span class="piece" data-piece="bK"></span><span class="coord file">e</span></span>
+        <span class="square dark" data-square="d8"><span class="piece" data-piece="bQ"></span><span class="coord file">d</span></span>
+        <span class="square light" data-square="c8"><span class="coord file">c</span></span>
+        <span class="square dark" data-square="b8"><span class="piece" data-piece="bN"></span><span class="coord file">b</span></span>
+        <span class="square light" data-square="a8"><span class="piece" data-piece="bR"></span><span class="coord file">a</span></span>
+      </figure>
+      <div class="game-information">
+        <div class="game-context">
+          <strong><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14"/></svg> Londres en défense</strong>
+          <span class="unrated" aria-label="Partie non comptée, sans effet sur ton niveau">Non comptée</span>
+        </div>
+        <div class="player opponent"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 4v3m-4 6h.1m8-.1h.1m-7 3h6"/></svg> <b>Maia</b> <span class="muted rating">950</span></span><span class="muted">Maia a joué <b>Fd3</b></span></div>
+        <div class="history">
+          <div class="move-list" aria-label="Coups de la partie">
+            <div class="past"><div class="past-inner"><button type="button" class="control secondary move">1. d4</button><button type="button" class="control secondary move">d5</button><button type="button" class="control secondary move">2. Cc3</button><button type="button" class="control secondary move">Cf6</button><button type="button" class="control secondary move">3. Ff4</button><button type="button" class="control secondary move">c6</button><button type="button" class="control secondary move">4. e3</button><button type="button" class="control secondary move">Ff5</button></div></div><button type="button" class="control secondary move" aria-current="step">5. Fd3</button><span class="future"></span>
+          </div>
+          <div class="arrows"><button type="button" class="control secondary" aria-label="Début"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 6-6 6 6 6m8-12-6 6 6 6"/></svg></button><button type="button" class="control secondary" aria-label="Coup précédent"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="control secondary" aria-label="Coup suivant"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="control secondary" aria-label="Position actuelle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button></div>
+        </div>
+        <div class="player self"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0"/></svg> <b>Toi</b> <span class="muted rating">900 · Noirs</span></span><span class="turn"><i></i> À toi de jouer</span></div>
+        <div class="assist">
+          <p class="muted">Assistance</p>
+          <div class="action-row">
+            <button type="button" class="control secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 15c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7z"/></svg>Indice</button>
+            <button type="button" class="control secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19zM12 9v4m0 3h.1"/></svg>Qu’est-ce qu’il menace ?</button>
+            <button type="button" class="control secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 4 12l6 5m-5-5h9a5 5 0 0 1 5 5"/></svg>Reprendre mon coup</button>
+          </div>
+        </div>
+        <div class="action-row game-actions">
+          <button type="button" class="control secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>Annuler la partie</button>
+          <button type="button" class="control secondary">½ Proposer nulle</button>
+          <button type="button" class="control danger"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 0c5-3 9 3 14 0v10c-5 3-9-3-14 0"/></svg>Abandonner</button>
+        </div>
+        <p class="game-note muted">Annulation possible pendant tes 5 premiers coups ; ensuite, seulement nulle ou abandon.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="review screen">
+    <header class="back-row"><div><button type="button" class="control secondary back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Entraînement</button></div><span class="muted">Révision · carte 3 sur 9</span></header>
+    <main aria-label="Carte de révision">
+      <figure class="board" role="img" aria-label="Position après 3… Fou prend f2 échec, vue des Blancs. Les Blancs ont le trait.">
+        <span class="square light" data-square="a8"><span class="piece" data-piece="bR"></span><span class="coord rank">8</span></span>
+        <span class="square dark" data-square="b8"><span class="piece" data-piece="bN"></span></span>
+        <span class="square light" data-square="c8"><span class="piece" data-piece="bB"></span></span>
+        <span class="square dark" data-square="d8"><span class="piece" data-piece="bQ"></span></span>
+        <span class="square light" data-square="e8"><span class="piece" data-piece="bK"></span></span>
+        <span class="square dark" data-square="f8"></span>
+        <span class="square light" data-square="g8"><span class="piece" data-piece="bN"></span></span>
+        <span class="square dark" data-square="h8"><span class="piece" data-piece="bR"></span></span>
+        <span class="square dark" data-square="a7"><span class="piece" data-piece="bP"></span><span class="coord rank">7</span></span>
+        <span class="square light" data-square="b7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="c7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="d7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="e7"></span>
+        <span class="square light" data-square="f7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square dark" data-square="g7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="h7"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="a6"><span class="coord rank">6</span></span>
+        <span class="square dark" data-square="b6"></span>
+        <span class="square light" data-square="c6"></span>
+        <span class="square dark" data-square="d6"></span>
+        <span class="square light" data-square="e6"></span>
+        <span class="square dark" data-square="f6"></span>
+        <span class="square light" data-square="g6"></span>
+        <span class="square dark" data-square="h6"></span>
+        <span class="square dark" data-square="a5"><span class="coord rank">5</span></span>
+        <span class="square light" data-square="b5"></span>
+        <span class="square dark" data-square="c5"></span>
+        <span class="square light" data-square="d5"></span>
+        <span class="square dark" data-square="e5"><span class="piece" data-piece="bP"></span></span>
+        <span class="square light" data-square="f5"></span>
+        <span class="square dark" data-square="g5"></span>
+        <span class="square light" data-square="h5"></span>
+        <span class="square light" data-square="a4"><span class="coord rank">4</span></span>
+        <span class="square dark" data-square="b4"></span>
+        <span class="square light" data-square="c4"></span>
+        <span class="square dark" data-square="d4"></span>
+        <span class="square light" data-square="e4"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="f4"></span>
+        <span class="square light" data-square="g4"></span>
+        <span class="square dark" data-square="h4"></span>
+        <span class="square dark" data-square="a3"><span class="coord rank">3</span></span>
+        <span class="square light" data-square="b3"></span>
+        <span class="square dark" data-square="c3"><span class="piece" data-piece="wN"></span></span>
+        <span class="square light" data-square="d3"></span>
+        <span class="square dark" data-square="e3"></span>
+        <span class="square light" data-square="f3"><span class="piece" data-piece="wN"></span></span>
+        <span class="square dark" data-square="g3"></span>
+        <span class="square light" data-square="h3"></span>
+        <span class="square light" data-square="a2"><span class="piece" data-piece="wP"></span><span class="coord rank">2</span></span>
+        <span class="square dark" data-square="b2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="c2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="d2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square light" data-square="e2"></span>
+        <span class="square dark" data-square="f2"><span class="piece" data-piece="bB"></span></span>
+        <span class="square light" data-square="g2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="h2"><span class="piece" data-piece="wP"></span></span>
+        <span class="square dark" data-square="a1"><span class="piece" data-piece="wR"></span><span class="coord rank">1</span><span class="coord file">a</span></span>
+        <span class="square light" data-square="b1"><span class="coord file">b</span></span>
+        <span class="square dark" data-square="c1"><span class="piece" data-piece="wB"></span><span class="coord file">c</span></span>
+        <span class="square light" data-square="d1"><span class="piece" data-piece="wQ"></span><span class="coord file">d</span></span>
+        <span class="square dark check" data-square="e1"><span class="piece" data-piece="wK"></span><span class="coord file">e</span></span>
+        <span class="square light" data-square="f1"><span class="piece" data-piece="wB"></span><span class="coord file">f</span></span>
+        <span class="square dark" data-square="g1"><span class="coord file">g</span></span>
+        <span class="square light" data-square="h1"><span class="piece" data-piece="wR"></span><span class="coord file">h</span></span>
+      </figure>
+      <section class="card review-task" aria-labelledby="review-title">
+        <div class="review-meta"><span class="muted">Contre Maia · Blancs au trait</span><span class="state" data-state="redo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 1 7M5 4v6h6"/></svg> À retravailler</span></div>
+        <h1 id="review-title">Quelle réponse à l’échec ?</h1>
+        <p class="muted review-copy">Tu as joué 4. Roi e2. Trouve un meilleur coup pour les Blancs.</p>
+        <label class="control replay-coup"><input type="checkbox"> Montrer mon coup de la partie</label>
+        <div class="action-row">
+          <button type="button" class="control secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M8 15c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7z"/></svg>Indice</button>
+          <button type="button" class="control secondary" disabled>Solution</button>
+          <button type="button" class="control secondary">Passer</button>
+        </div>
+        <p class="muted review-note">Solution disponible après deux essais ratés ou deux indices.</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -42,14 +42,14 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-08 — File de révision (missions M2 et M4 du modèle de maîtrise, décision D-017) : à rang de priorité égal, les cartes
-devenues dues le plus récemment d'abord (Révision et drill d'une ouverture) ; après une partie, une carte seulement par
-gaffe, 3 au plus, la sécurité des pièces d'abord (D-013) ; 2 places par jour pour de nouvelles positions de répertoire,
-à tour de rôle entre les ouvertures (D-017). PR « P2-08 : file de révision », soumise à validation.
+P2-09 — Direction artistique (Codex). Trois propositions statiques pour Aujourd’hui, la Partie et la Révision, avec
+12 captures dans [docs/design/p2-09](../design/p2-09/SYNTHESE.md). PR soumise au choix du propriétaire.
+
+P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Validation de P2-08 par le directeur de projet, puis vérification sur l'iPad du propriétaire ; mission M3 (mise de côté des
-cartes très en retard, D-014). Travail des PR #35 à #40 conservé (D-011).
+Choix d’une direction artistique par le propriétaire. La mission M3 reste à traiter (mise de côté des cartes très
+en retard, D-014). Travail des PR #35 à #40 conservé (D-011).
