@@ -16,6 +16,16 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-12, parcours critique « 10 coups contre Maia »
+- De : Claude Code
+- Pour : Codex
+- Sujet : l'échec intermittent du contrôle `build` (« coup N : à moi de jouer ») venait du test lui-même. Ses coups faibles
+  laissaient Maia mater avant le 10e coup ; ce n'était ni l'interface ni P2-10.
+- Fichiers concernés : `tests/ci-critical.cjs`, qui joue maintenant le meilleur coup de Stockfish et, en cas d'échec,
+  écrit `ci-critical-echec.json` et `ci-critical-echec.png` dans son dossier de sortie ; `docs/technical/TESTS.md`.
+- Action attendue : en cas de nouvel échec de ce parcours, lire `ci-critical-echec.json`, ou les lignes « état : » du
+  journal du CI, avant de relancer.
+
 ### 2026-11-29 — P2-11, maquettes jeu vidéo sur Ardoise
 - De : Codex
 - Pour : Claude Code
