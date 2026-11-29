@@ -28,9 +28,11 @@ interface Props {
   onIllegal?: (from: string, to: string) => void;
 }
 
-// Couleurs de l'échiquier (propres à l'appli).
-const LIGHT = '#ecebd5';
-const DARK = '#7c9a5e';
+// Certains écrans transmettent encore les deux couleurs du dernier coup par highlight.
+const MOVE_HIGHLIGHTS: Record<string, string> = {
+  'rgba(255,255,0,.35)': 'var(--board-from)',
+  'rgba(255,255,0,.45)': 'var(--board-to)',
+};
 const CODES = ['wK', 'wQ', 'wR', 'wB', 'wN', 'wP', 'bK', 'bQ', 'bR', 'bB', 'bN', 'bP'];
 
 /** Rendu des pièces : images SVG du jeu choisi (servies avec l'appli, hors ligne). */
@@ -51,7 +53,7 @@ const PROMO: [string, string][] = [['q', 'Dame'], ['r', 'Tour'], ['b', 'Fou'], [
 const COORD: React.CSSProperties = {
   fontSize: 'clamp(8px, 2.75cqw, 12px)',
   fontWeight: 700, lineHeight: 1, position: 'absolute', zIndex: 3,
-  color: '#11180d',
+  color: 'inherit',
   userSelect: 'none', pointerEvents: 'none',
 };
 
@@ -95,11 +97,11 @@ export default function Board({ fen, orientation, movable, onMove, arrows = [], 
 
   const squareStyles: Record<string, React.CSSProperties> = {};
   if (lastMove) {
-    squareStyles[lastMove.from] = { background: 'rgba(255, 200, 0, .45)', boxShadow: 'inset 0 0 0 3px rgba(214, 150, 0, .85)' };
-    squareStyles[lastMove.to] = { background: 'rgba(255, 200, 0, .7)', boxShadow: 'inset 0 0 0 3px rgba(214, 150, 0, .95)' };
+    squareStyles[lastMove.from] = { background: 'var(--board-from)', boxShadow: 'inset 0 0 0 3px var(--board-from-edge)' };
+    squareStyles[lastMove.to] = { background: 'var(--board-to)', boxShadow: 'inset 0 0 0 3px var(--board-to-edge)' };
   }
-  for (const [sq, c] of Object.entries(highlight)) squareStyles[sq] = { ...squareStyles[sq], background: c };
-  if (selected) squareStyles[selected] = { background: 'rgba(255, 213, 0, 0.55)' };
+  for (const [sq, c] of Object.entries(highlight)) squareStyles[sq] = { ...squareStyles[sq], background: MOVE_HIGHLIGHTS[c] ?? c };
+  if (selected) squareStyles[selected] = { background: 'var(--board-selected)' };
   for (const t of targets) {
     const occupied = !!chess.get(t as Square);
     squareStyles[t] = {
@@ -111,9 +113,11 @@ export default function Board({ fen, orientation, movable, onMove, arrows = [], 
   }
   if (chess.inCheck() && !hidePieces) {
     const king = chess.board().flat().find((p) => p && p.type === 'k' && p.color === chess.turn());
-    // Échec : halo rouge, posé par-dessus un éventuel surlignage (ex. indice « pièce à jouer » sur le roi).
+    // Un halo laisse apparaître un éventuel indice sous la couleur de l’échec.
     const hl = king ? highlight[king.square] : undefined;
-    if (king) squareStyles[king.square] = { background: `radial-gradient(rgba(220,0,0,.75), transparent 75%)${hl ? `, ${hl}` : ''}` };
+    if (king) squareStyles[king.square] = { background: hl
+      ? `radial-gradient(var(--board-check) 42%, transparent 75%), ${MOVE_HIGHLIGHTS[hl] ?? hl}`
+      : 'var(--board-check)' };
   }
 
   return (
@@ -131,8 +135,10 @@ export default function Board({ fen, orientation, movable, onMove, arrows = [], 
           onSquareClick: ({ square }) => onSquareClick(square),
           squareStyles,
           arrows: arrows.map((a) => ({ startSquare: a.from, endSquare: a.to, color: a.color })),
-          lightSquareStyle: { backgroundColor: LIGHT },
-          darkSquareStyle: { backgroundColor: DARK },
+          lightSquareStyle: { backgroundColor: 'var(--board-light)' },
+          darkSquareStyle: { backgroundColor: 'var(--board-dark)' },
+          lightSquareNotationStyle: { color: 'var(--board-light-ink)' },
+          darkSquareNotationStyle: { color: 'var(--board-marked-ink, var(--board-dark-ink))' },
           pieces: hidePieces ? HIDDEN_PIECES : piecesFor(pieceSet),
           // Bords arrondis (l'ombre est sur .board-wrap).
           boardStyle: { display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', overflow: 'hidden', width: '100%', height: '100%', position: 'relative', borderRadius: 6 },

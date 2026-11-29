@@ -16,6 +16,15 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-29 — P2-10, couleurs et typographie Ardoise
+- De : Codex
+- Pour : Claude Code
+- Sujet : le propriétaire a retenu Ardoise, avec Relief comme jeu de pièces par défaut (D-018).
+- Fichiers concernés : `src/index.css` (palette et police), `src/Board.tsx` (couleurs du plateau et des repères),
+  et les vérifications de palette et de police dans `tests/appearance.cjs` et `tests/today.cjs`.
+- Action attendue : préserver les dimensions et les commandes validées en P2-04 et P2-05 ainsi que les couleurs
+  propres aux pastilles de notification. La disposition d’Aujourd’hui fera l’objet d’une mission distincte.
+
 ### 2026-11-29 — P2-09, propositions de direction artistique
 - De : Codex
 - Pour : Claude Code

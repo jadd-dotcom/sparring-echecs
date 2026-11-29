@@ -19,13 +19,13 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2653}\u{2660}-\u{26FF}\u{2700}-\u
   const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await p.goto(URL);
   await p.getByRole('heading', { name: 'Sparring Échecs' }).waitFor();
-  assert(await theme() === 'dark' && await bg() === 'rgb(31, 32, 35)', `thème sombre par défaut (fond anthracite ${await bg()}), même si l’appareil est en clair`);
-  const font = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 16px Inter') && [...document.fonts].some((f) => f.family.includes('Inter') && f.status === 'loaded'); });
-  assert(font, 'police Inter chargée (fichier local)');
+  assert(await theme() === 'dark' && await bg() === 'rgb(18, 25, 34)', `thème sombre par défaut (fond Ardoise ${await bg()}), même si l’appareil est en clair`);
+  const font = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 16px "IBM Plex Sans"') && [...document.fonts].some((f) => f.family.includes('IBM Plex Sans') && f.status === 'loaded'); });
+  assert(font, 'police IBM Plex Sans chargée (fichier local)');
 
   await p.goto(URL + '#/settings');
   await p.getByRole('radiogroup', { name: 'Thème' }).getByText('Clair').tap();
-  assert(await theme() === 'light', 'Réglages → Clair : appliqué immédiatement');
+  assert(await theme() === 'light' && await bg() === 'rgb(237, 243, 248)', 'Réglages → Clair : fond Ardoise clair appliqué immédiatement');
   for (let i = 0; i < 50 && await p.evaluate(() => window.__db.meta.get('theme').then((m) => m?.value)) !== 'light'; i++) await p.waitForTimeout(50);
   await p.reload();
   await p.getByRole('heading', { name: 'Apparence' }).waitFor();
