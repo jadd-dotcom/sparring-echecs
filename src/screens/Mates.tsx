@@ -101,7 +101,7 @@ export default function Mates({ level, mode }: { level?: MateLevelId; mode?: 'le
     <>
       <MateExercise key={round} level={def} fen={again?.fen} minMoves={again?.minMoves} onDone={(r) => setDone(r)} />
       {done && (
-        <div className="row mate-next">
+        <div className="row mate-next mate-results">
           <button onClick={() => { setAgain({ fen: done.fen, minMoves: done.minMoves }); setDone(null); setRound(round + 1); }} data-testid="redo">Refaire</button>
           <button className="primary" onClick={() => { setAgain(null); setDone(null); setRound(round + 1); }} data-testid="next">Suivant</button>
           <button onClick={() => go({ name: 'mates', level, mode: 'lesson' })}>Revoir la leçon</button>

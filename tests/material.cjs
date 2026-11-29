@@ -16,7 +16,10 @@ const uciOf = (sans) => { const c = new Chess(); return sans.split(' ').map((s) 
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   await p.route('**/api.chess.com/**', (r) => r.abort());
-  const box = async () => { const r = await p.locator('.board-wrap').first().boundingBox(); return `${Math.round(r.x)},${Math.round(r.y)},${Math.round(r.width)}`; };
+  const box = () => p.locator('.board-wrap').first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return `${Math.round(r.x + window.scrollX)},${Math.round(r.y + window.scrollY)},${Math.round(r.width)}`;
+  });
   const mat = async (who) => {
     const el = p.getByTestId(`mat-${who}`);
     return { caps: await el.getAttribute('data-caps'), adv: Number(await el.getAttribute('data-adv')), imgs: await el.locator('img').count() };

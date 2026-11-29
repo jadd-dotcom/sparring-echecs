@@ -28,18 +28,28 @@ export function NavBanner({ nav }: { nav: MoveNavState }) {
 }
 
 /** Liste des coups cliquable (un bouton par demi-coup). */
-export function MoveList({ san, at, onPick, firstPly = 0 }: { san: string[]; at: number; onPick: (n: number) => void; firstPly?: number }) {
-  if (!san.length) return <div className="moves card"><span className="muted">Aucun coup joué</span></div>;
+export function MoveList({ san, at, onPick, firstPly = 0, aroundCurrent = false }: {
+  san: string[]; at: number; onPick: (n: number) => void; firstPly?: number; aroundCurrent?: boolean;
+}) {
+  const className = aroundCurrent ? 'moves card game-moves' : 'moves card';
+  if (!san.length) return <div className={className}><span className="muted">Aucun coup joué</span></div>;
+  const moves = san.map((s, i) => {
+    const ply = firstPly + i;
+    return (
+      <button key={i} className={`mv ${i + 1 === at ? 'active' : ''}`} aria-current={aroundCurrent && i + 1 === at ? 'true' : undefined} onClick={() => onPick(i + 1)}>
+        {ply % 2 === 0 ? `${ply / 2 + 1}.` : i === 0 ? `${Math.floor(ply / 2) + 1}…` : ''}{fig(s)}
+      </button>
+    );
+  });
   return (
-    <div className="moves card grid">
-      {san.map((s, i) => {
-        const ply = firstPly + i;
-        return (
-          <button key={i} className={`mv ${i + 1 === at ? 'active' : ''}`} onClick={() => onPick(i + 1)}>
-            {ply % 2 === 0 ? `${ply / 2 + 1}.` : i === 0 ? `${Math.floor(ply / 2) + 1}…` : ''}{fig(s)}
-          </button>
-        );
-      })}
+    <div className={`${className} grid`}>
+      {aroundCurrent ? (
+        <>
+          {at > 0 && <div key={`past-${at}`} className="moves-past"><div>{moves.slice(0, at - 1)}</div></div>}
+          {moves[at - 1]}
+          <div key={`future-${at}`} className="moves-future"><div>{moves.slice(at)}</div></div>
+        </>
+      ) : moves}
     </div>
   );
 }

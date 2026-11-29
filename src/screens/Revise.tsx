@@ -80,7 +80,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
     const level = MATE_LEVELS.find((l) => l.id === card.mateLevel)!;
     return (
       <>
-        <p className="muted center-text"><Crown aria-hidden className="ico sm" /> Révision : position de mat ratée ({queue.length} restante{queue.length > 1 ? 's' : ''}) — mate le roi noir.</p>
+        <p className="muted center-text mate-review"><Crown aria-hidden className="ico sm" /> Révision : position de mat ratée ({queue.length} restante{queue.length > 1 ? 's' : ''}) — mate le roi noir.</p>
         <MateExercise key={card.id} level={level} fen={card.fen} minMoves={card.minMoves} review
           onDone={async (run) => {
             const ok = run.outcome === 'mate';

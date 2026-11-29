@@ -1,6 +1,6 @@
 // Mise en page : sur iPhone portrait, iPad portrait et iPad paysage, chaque écran avec un échiquier tient dans l'écran
-// (aucun défilement de la page), l'échiquier prend la place disponible, aucune rangée n'est coupée ou masquée,
-// et la consigne et les commandes contrôlées sont accessibles à l'arrivée. Le panneau peut défiler seul.
+// L'échiquier prend la place disponible et aucune rangée n'est coupée ou masquée. En portrait, les
+// écrans dont le panneau serait trop court font défiler le document.
 const { chromium, devices } = require('playwright');
 const OUT = process.argv[2];
 const URL = process.argv[3] || 'http://localhost:4173/sparring-echecs/';
@@ -65,12 +65,33 @@ const DEVS = [
       ['pièges (leçon)', '#/traps/legal', '.board-wrap', '[data-testid="trap-defend"], [data-testid="trap-punish"]'],
       ['pièges (exercice)', '#/traps/legal/defend', '.board-wrap', '[data-testid="trap-prompt"], .side-col .row button'],
       ['examen', '#/exam/english', '.board-wrap', '.side-col h2'],
+      ...(viewport.width >= 820 ? [
+        ['explorer', '#/review/' + id, '.board-wrap', '.nav button'],
+        ['rejouer de tête', '#/board/replay', '.board-wrap', '.side-col button'],
+        ['partie à l’aveugle', '#/board/blind', '.board-wrap', '.board-col > .row button'],
+        ['révision de mat', '#/revise', '.board-wrap', '.nav button'],
+      ] : []),
     ];
     for (const [name, hash, sel, controls] of pages) {
+      if (name === 'révision de mat') {
+        await p.evaluate(async () => {
+          await window.__db.cards.toCollection().modify({ due: '2099-01-01' });
+          await window.__db.cards.add({
+            kind: 'mate', mateLevel: 'kq', minMoves: 1, gameId: 0, source: 'app',
+            fen: '7k/5K2/6Q1/8/8/8/8/8 w - - 0 1', myColor: 'w',
+            playedUci: '', playedSan: '', bestUci: '', bestSan: '', wpBefore: 50, drop: 0,
+            severity: 'mistake', step: 0, due: '1900-01-01', createdAt: Date.now(), attempts: [],
+          });
+        });
+      }
       await p.goto(URL + '#/stats'); await p.goto(URL + hash);
+      if (name === 'explorer') await p.getByTestId('explore-btn').tap();
+      if (name === 'rejouer de tête') await p.getByRole('button', { name: /Le mat du lion/ }).tap();
+      if (name === 'partie à l’aveugle') await p.getByRole('button', { name: 'Commencer la partie' }).tap();
       await p.locator(sel).first().waitFor({ timeout: 60000 });
       if (controls) await p.locator(controls).first().waitFor();
       await p.evaluate(() => document.fonts.ready);
+      await p.evaluate(() => { window.scrollTo(0, 0); document.querySelector('main').scrollTop = 0; });
       const r = await p.evaluate(({ sel, controls }) => {
         const se = document.scrollingElement;
         const main = document.querySelector('main');
@@ -87,7 +108,8 @@ const DEVS = [
         }).length;
         const edgesCovered = [board.left + 1, board.right - 1].filter((x) =>
           !document.elementFromPoint(x, board.top + board.height / 2)?.closest(sel)).length;
-        const side = document.querySelector('.side-col, .board-ex > .prompt');
+        const panel = document.querySelector('.side-col, .board-ex > .prompt');
+        const side = panel && getComputedStyle(panel).display === 'contents' ? document.querySelector('.game-history') : panel;
         const sr = side?.getBoundingClientRect();
         const scrollPanel = document.querySelector('.side-col, .board-responses');
         const pieces = [...document.querySelectorAll(sel + ' img.piece-img')];
@@ -95,7 +117,9 @@ const DEVS = [
           ?.getBoundingClientRect().width ?? null;
         const controlsShown = controls ? [...document.querySelectorAll(controls)].map((el) => {
           const r = el.getBoundingClientRect();
-          const clip = el.closest('.side-col')?.getBoundingClientRect();
+          const ancestor = el.closest('.side-col');
+          const clip = ancestor && /^(auto|scroll|hidden|clip)$/.test(getComputedStyle(ancestor).overflowY)
+            ? ancestor.getBoundingClientRect() : null;
           const visible = r.top >= (clip?.top ?? 0) - .5 && r.bottom <= Math.min(clip?.bottom ?? innerHeight, innerHeight) + .5
             && r.left >= 0 && r.right <= innerWidth;
           return { text: el.getAttribute('aria-label') ?? el.textContent.trim(), visible };
@@ -106,20 +130,30 @@ const DEVS = [
           rowN: row.length, covered, edgesCovered, sideTop: sr ? Math.round(sr.top) : null, sideH: sr ? Math.round(sr.height) : null,
           cell: sqs[0]?.r.width, piece, controls: controlsShown,
           detailScroll: scrollPanel ? scrollPanel.scrollHeight - scrollPanel.clientHeight : null,
+          panelHeight: scrollPanel?.clientHeight ?? null,
+          panelOverflow: scrollPanel ? getComputedStyle(scrollPanel).overflowY : null,
           contentWidth: main.clientWidth - parseFloat(mainStyle.paddingLeft) - parseFloat(mainStyle.paddingRight),
           sideLeft: sr?.left, availableSize: Math.min(fit.width, fit.height),
           mainScroll: main.scrollHeight - main.clientHeight,
+          pageScroll: innerWidth < innerHeight && !!document.querySelector('.game-play, .game-review, .explorer, .mate-review'),
+          heightPriority: !!document.querySelector('.game-play, .game-review, .explorer, .blind-play, .mate-review'),
         };
       }, { sel, controls });
       console.log('mesure', JSON.stringify({ name, ...r }));
-      assert(r.over <= 1 && r.top >= 0 && r.bottom <= r.h + 0.5 && r.left >= -0.5 && r.right <= r.w + 0.5 && r.rowN === 8 && r.covered === 0 && r.edgesCovered === 0
+      assert((r.pageScroll || r.over <= 1) && r.top >= 0 && r.bottom <= r.h + 0.5 && r.left >= -0.5 && r.right <= r.w + 0.5 && r.rowN === 8 && r.covered === 0 && r.edgesCovered === 0
         && (r.sideTop === null || r.sideTop < r.h - 40),
         `${dname} · ${name} : tient dans l’écran (dépassement ${r.over} px), échiquier ${r.size} px entier (haut ${Math.round(r.top)}, bas ${Math.round(r.bottom)}/${r.h}), rangée du haut visible (${r.rowN - r.covered}/8)${r.sideTop !== null ? `, texte visible dès ${r.sideTop} px` : ''}`);
       if (sel === '.board-wrap') {
         const fillsContent = Math.abs(r.contentWidth - r.size) < 1 && (r.w < 800 || r.size / r.w >= .94);
         const fillsColumn = r.sideLeft >= r.right && Math.abs(r.size - r.availableSize) < 1;
         assert(r.w < r.h ? fillsContent : fillsColumn, `${dname} · ${name} : largeur du contenu en portrait, hauteur disponible en deux colonnes en paysage`);
-        assert(r.mainScroll <= 1, `${dname} · ${name} : défilement réservé au panneau`);
+        if (r.w > r.h && r.heightPriority) {
+          assert(r.size >= r.h * .84, `${dname} · ${name} : plateau seul à gauche sur au moins 84 % de la hauteur`);
+        }
+        assert(r.mainScroll <= 1, `${dname} · ${name} : le conteneur principal ne défile pas`);
+        if (r.w === 820 && r.detailScroll > 1 && /^(auto|scroll)$/.test(r.panelOverflow)) {
+          assert(r.panelHeight >= 200, `${dname} · ${name} : panneau défilant d’au moins 200 px`);
+        }
         const hidden = r.controls.filter((c) => !c.visible).map((c) => c.text);
         assert(hidden.length === 0, `${dname} · ${name} : commandes et consigne visibles ${hidden.join(', ')}`);
       } else if (r.w < r.h) {
