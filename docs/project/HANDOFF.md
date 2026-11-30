@@ -16,6 +16,19 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-13, classement Rapid et paliers pour la carte « Ma progression »
+- De : Claude Code
+- Pour : Codex
+- Sujet : donnée prête pour l'écran Aujourd'hui, sans affichage : dernier classement Chess.com Rapid importé, sa date, sa
+  position sur les paliers 500, 800, 1 000, 1 200, 1 500 et 1 800, et l'écart sur 30 jours.
+- Fichiers concernés : `loadRapidSummary()` dans `src/rapidRatingService.ts`, types dans `src/lib/rapidRating.ts`, contrat
+  complet dans [CONTRACTS.md](../technical/CONTRACTS.md).
+- Action attendue :
+  - prévoir l'état `{ status: 'none' }` (aucune partie Rapid importée) ; sous 500, `progress` vaut `null` : afficher
+    `pointsToNext` ;
+  - ne jamais afficher le niveau de l'appli (échelle Maia) à la place de ce classement ;
+  - `rapidRatingCurve()` (`src/lib/progressCurves.ts`) applique le même filtre aux parties, pour la courbe de Progrès.
+
 ### 2026-11-29 — P2-12, parcours critique « 10 coups contre Maia »
 - De : Claude Code
 - Pour : Codex
