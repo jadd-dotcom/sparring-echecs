@@ -4,12 +4,21 @@
 import { useEffect, useState } from 'react';
 import { go } from '../router';
 import { isOfflineReady, waitOfflineReady } from '../offline';
-import { Check, CircleCheck, Clock, MessageCircleQuestion, Play, Download, Settings } from '../icons';
+import { Check, CircleCheck, Clock, MessageCircleQuestion, Play, Download, Settings, Flame, Swords, TriangleAlert, Layers, ChevronRight } from '../icons';
 import GoalCard from '../GoalCard';
 import { loadToday, startStep, type TodayData } from '../sessionService';
 import { fillThreatCards } from '../threatService';
 import { reviseAllowanceLeft } from '../openings';
 import type { StepState } from '../lib/dailyPlan';
+import RapidProgressCard from './RapidProgressCard';
+
+const STEP_ICON = {
+  warmup: Flame,
+  trap: Swords,
+  threat: TriangleAlert,
+  revise: Layers,
+  game: Play,
+};
 
 /** Où mène chaque étape de la séance. */
 function openStep(s: StepState, d: TodayData) {
@@ -51,29 +60,50 @@ export default function Home() {
 
   return (
     <div className="home today">
-      <div className="today-top">
-        <h1>Sparring Échecs</h1>
-        <span className="level-chip" data-testid="level-chip" title="Ton niveau estimé · Maia jouera à ce niveau">{Math.round(d.rating)} · Maia {Math.round(d.bot)}</span>
-        <button className="icon-btn" aria-label="Réglages" onClick={() => go({ name: 'settings' })}><Settings aria-hidden /></button>
-      </div>
-      <p className="muted today-date">Aujourd’hui · {date}</p>
-      <GoalCard compact />
+      <header className="today-top">
+        <div>
+          <p className="today-brand">Sparring Échecs</p>
+          <h1 aria-label="Aujourd’hui — Sparring Échecs">Aujourd’hui</h1>
+          <p className="muted today-date">{date}</p>
+        </div>
+        <div className="today-tools">
+          <span className="level-chip" data-testid="level-chip" title="Ton niveau estimé · Maia jouera à ce niveau">{Math.round(d.rating)} · Maia {Math.round(d.bot)}</span>
+          <button className="icon-btn today-settings" aria-label="Réglages" onClick={() => go({ name: 'settings' })}><Settings aria-hidden /></button>
+        </div>
+      </header>
 
-      <section className="card flat session" data-testid="session">
+      <div className="today-overview">
+        <section className="card flat today-panel today-next" aria-labelledby="today-next-title">
+          <h2 id="today-next-title" className="today-panel-label">Prochaine étape</h2>
+          {d.next ? <>
+            <p className="today-next-name" data-testid="next-step-name">{d.next.label}</p>
+            <p className="muted small">{d.next.detail}</p>
+            <button className="primary main-action" data-testid="continue" aria-label={`Continuer : ${d.next.label}`} onClick={() => openStep(d.next!, d)}>
+              Continuer <ChevronRight aria-hidden className="ico" />
+            </button>
+          </> : <p className="good-text" data-testid="session-done"><CircleCheck aria-hidden className="ico" /> Séance terminée : bravo ! Une partie libre, si tu veux.</p>}
+        </section>
+        <section className="card flat today-panel today-objective" aria-labelledby="today-objective-title">
+          <h2 id="today-objective-title" className="today-panel-label">Objectif en cours</h2>
+          <GoalCard compact />
+        </section>
+        <RapidProgressCard />
+      </div>
+
+      <section className="card flat today-panel session" data-testid="session">
         <h2>Ta séance du jour <span className="muted small">({doneN}/5{totalMin ? ` · encore ≈ ${totalMin} min` : ''})</span></h2>
-        {d.next
-          ? <button className="primary main-action" data-testid="continue" onClick={() => openStep(d.next!, d)}><Play aria-hidden className="ico" />Continuer : {d.next.label}</button>
-          : <p className="good-text" data-testid="session-done"><CircleCheck aria-hidden className="ico" /> Séance terminée : bravo ! Une partie libre, si tu veux.</p>}
         <ol className="session-steps">
-          {d.steps.map((s, i) => (
-            <li key={s.id} className={`session-step ${s.done ? 'done' : ''} ${d.next?.id === s.id ? 'next' : ''}`} data-testid={`step-${s.id}`} data-done={s.done}>
+          {d.steps.map((s) => {
+            const Icon = STEP_ICON[s.id];
+            return <li key={s.id} className={`session-step ${s.done ? 'done' : ''} ${d.next?.id === s.id ? 'next' : ''}`} data-testid={`step-${s.id}`} data-done={s.done}>
               <button className="step-btn" onClick={() => openStep(s, d)} disabled={s.done && (s.id === 'threat' || s.id === 'revise')}>
-                <span className="step-check" aria-hidden>{s.done ? <Check /> : i + 1}</span>
+                <span className="step-check" aria-hidden><Icon />{s.done && <span className="step-completed"><Check /></span>}</span>
+                {s.done && <span className="sr-only">Terminée. </span>}
                 <span className="step-text"><b>{s.label}</b><span className="muted small">{s.detail}</span></span>
                 <span className="step-min muted small"><Clock aria-hidden className="ico sm" />{s.minutes} min</span>
               </button>
-            </li>
-          ))}
+            </li>;
+          })}
         </ol>
       </section>
 

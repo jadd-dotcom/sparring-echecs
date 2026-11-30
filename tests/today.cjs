@@ -31,7 +31,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   const steps = await p.locator('.session-step').allInnerTexts();
   assert(steps.length === 5 && /Échauffement échiquier/.test(steps[0]) && /piège/.test(steps[1]) && /Lis la menace/.test(steps[2]) && /Révision/.test(steps[3]) && /partie contre Maia/.test(steps[4]), 'séance du jour en 5 étapes');
   assert(steps.every((s) => /\d+ min/.test(s)), 'chaque étape avec sa durée');
-  assert(/^Continuer : Échauffement échiquier/.test((await p.getByTestId('continue').innerText()).trim()), '« Continuer : Échauffement échiquier »');
+  assert((await p.getByTestId('continue').innerText()).trim() === 'Continuer' && (await p.getByTestId('next-step-name').innerText()).trim() === 'Échauffement échiquier', '« Continuer : Échauffement échiquier »');
   // Couleur attendue lue dans la feuille de style (variable --primary-fill), et non écrite en dur : un changement de teinte
   // ne casse pas le test ; le contraste du texte reste contrôlé.
   const st = await p.getByTestId('continue').evaluate((e) => {
@@ -81,7 +81,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.evaluate(() => { const d = new Date(); return window.__db.meta.put({ key: 'warmupDay', value: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }); });
   await p.getByTestId('tab-today').tap();
   await p.locator('[data-testid="step-warmup"][data-done="true"]').waitFor();
-  assert(/^Continuer : Un piège d’ouverture/.test((await p.getByTestId('continue').innerText()).trim()), 'échauffement coché → « Continuer : Un piège d’ouverture »');
+  assert((await p.getByTestId('continue').getAttribute('aria-label')) === 'Continuer : Un piège d’ouverture', 'échauffement coché → « Continuer : Un piège d’ouverture »');
   assert(/Gambit Englund/.test(await p.getByTestId('step-trap').innerText()), 'piège du jour : mes ouvertures d’abord (Englund)');
   await p.getByTestId('continue').tap();
   await p.locator('[data-testid="trap-ex"][data-mode="defend"]').waitFor();
@@ -94,7 +94,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.getByTestId('session-back').tap();
   await p.locator('[data-testid="step-trap"][data-done="true"]').waitFor();
   assert(true, 'fin d’étape : retour sur Aujourd’hui, l’étape est cochée');
-  assert(/^Continuer : Révision/.test((await p.getByTestId('continue').innerText()).trim()), 'étape suivante : Révision (rien à lire aujourd’hui)');
+  assert((await p.getByTestId('continue').getAttribute('aria-label')) === 'Continuer : Révision', 'étape suivante : Révision (rien à lire aujourd’hui)');
   await p.screenshot({ path: OUT + '/today-2-coche.png' });
 
   // ---------- Révision plafonnée (15 par défaut, réglable) : le reste attend
@@ -146,6 +146,50 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.getByTestId('goal-ne-rien-donner').waitFor().catch(() => {});
   assert(await p.locator('.goal-list li').count() === 3, 'objectif en détail : les 3 objectifs');
   await back('Progrès');
+  // ---------- Rapid : profil sans donnée, import à l’écran, progression entre deux paliers et dernier palier.
+  await p.getByTestId('tab-today').tap();
+  const rapid = p.getByTestId('rapid-card');
+  await rapid.getByRole('button', { name: 'Configurer l’import Chess.com' }).waitFor();
+  assert(await rapid.getByTestId('rapid-rating').count() === 0 && await rapid.getByRole('listitem').count() === 6,
+    'sans partie Rapid : invitation à importer, six paliers neutres et aucun classement de substitution');
+  await rapid.getByRole('button', { name: 'Configurer l’import Chess.com' }).tap();
+  await p.getByRole('heading', { name: 'Chess.com', exact: true }).waitFor();
+  await back('Aujourd’hui');
+
+  const latest = await p.evaluate(async () => {
+    const now = Date.now();
+    const game = (rating, date, timeClass) => ({
+      source: 'chesscom', date, myColor: 'w',
+      startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+      uci: ['e2e4'], san: ['e4'], result: '0-1', score: 0, termination: 'Abandon',
+      ext: { site: 'chess.com', timeClass, me: { name: 'Moi', rating }, opp: { name: 'Adversaire' } },
+    });
+    const [_, id] = await window.__db.games.bulkAdd([
+      game(470, now - 35 * 86400000, 'rapid'),
+      game(490, now - 2000, 'rapid'),
+      game(1_900, now, 'blitz'),
+    ], { allKeys: true });
+    return { id, date: new Date(now - 2000).toISOString() };
+  });
+  await rapid.getByTestId('rapid-rating').filter({ hasText: /^490$/ }).waitFor();
+  assert(await rapid.locator('time').getAttribute('datetime') === latest.date
+    && (await rapid.getByTestId('rapid-change').innerText()).includes('+20 sur 30 jours')
+    && (await rapid.getByTestId('rapid-next').innerText()).includes('10 points avant 500')
+    && await rapid.getByRole('progressbar').count() === 0,
+  'sous 500 : dernier Rapid (Blitz ignoré), date de la partie, +20 sur 30 jours et 10 points restants sans barre');
+
+  const updateRating = (rating) => p.evaluate(({ id, rating }) => window.__db.games.update(id, { 'ext.me.rating': rating }), { id: latest.id, rating });
+  await updateRating(650);
+  const bar = rapid.getByRole('progressbar');
+  await bar.waitFor();
+  assert(await bar.getAttribute('value') === '0.5'
+    && (await rapid.getByTestId('rapid-next').innerText()).includes('150 points avant 800'),
+  'entre 500 et 800 : barre à 0,5 et 150 points restants');
+
+  await updateRating(1_810);
+  await rapid.getByTestId('rapid-next').filter({ hasText: 'Tous les paliers sont atteints.' }).waitFor();
+  assert(await rapid.locator('.reached').count() === 6 && await bar.count() === 0,
+    'au-dessus de 1 800 : six paliers atteints et aucune barre restante');
   assert(errors.length === 0, 'aucune erreur JS ' + errors.join(' | '));
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

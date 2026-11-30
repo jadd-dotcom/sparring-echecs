@@ -1,0 +1,29 @@
+# Sparring Échecs — Système de design
+
+## Fondations
+
+La base Ardoise utilise IBM Plex Sans pour le texte et les commandes. Source Serif 4 est réservée au titre d’Aujourd’hui et au classement Rapid. Les deux polices sont fournies localement sous licence SIL OFL 1.1. Les fonds, surfaces, encres et accents proviennent des variables de thème de `src/index.css`. La présentation Sobre emploie des aplats opaques, des liserés d’un pixel et un repère d’accent pour la sélection. [Choix Ardoise](p2-10/VALIDATION.md) · [Maquettes Sobre](p2-11/SYNTHESE.md)
+
+Les actions et entrées de menu mesurent au moins 44 × 44 px. Les états actifs associent un fond et un repère visible à une indication accessible. Le texte courant de la présentation vise au moins 4,5:1. Accent et encre du bouton principal restent liés par les variables `--primary-fill` et `--primary-ink`.
+
+## Panneau
+
+Le panneau Sobre `.today-panel` structure un bloc d’Aujourd’hui. Il utilise `--surface`, le liseré `--sobre-line` et un rayon de 12 px. Un en-tête court nomme le contenu. Les panneaux s’empilent sur téléphone, la reprise occupe toute la largeur en portrait iPad, et les trois panneaux se partagent une rangée en paysage large.
+
+La séance dispose de son propre panneau. Chaque ligne associe une icône à un libellé et à sa durée. Une coche accompagne l’icône quand l’étape est terminée. Le trait d’accent et le fond `--sobre-active` signalent l’étape suivante.
+
+## Carte
+
+La carte **Prochaine étape** montre le libellé et le détail déjà fournis par la séance. Le bouton Continuer garde le nom de l’étape dans son nom accessible. La carte **Objectif en cours** réutilise `GoalCard compact` et garde la règle, les pastilles de parties et les informations de maîtrise.
+
+**Ma progression** affiche le classement Chess.com Rapid, sa date, les six paliers et l’évolution sur 30 jours lorsqu’elle existe. Sans partie Rapid, la carte donne accès aux réglages d’import et présente les paliers neutres. Sous 500, elle donne les points restants sans barre. Entre deux paliers, la barre utilise la valeur du contrat. À partir de 1 800, elle signale que tous les paliers sont atteints. Les nombres, paliers atteints et écarts viennent du service Rapid. [Contrat Rapid](../technical/CONTRACTS.md#classement-chesscom-rapid-et-paliers-p2-13)
+
+## Entrée de menu
+
+`TabBar` conserve les cinq destinations et leurs icônes. Les pastilles d’origine gardent leurs nombres, leur géométrie et leurs couleurs. L’entrée active utilise `aria-current="page"`, un fond teinté et un trait d’accent intérieur. Réglages est en bas du rail latéral ou dans l’en-tête d’Aujourd’hui en portrait.
+
+Le menu reste en bas en portrait. En paysage à partir de 600 px, la page réserve une colonne à gauche. Le rail compact garde les icônes et les noms accessibles, et affiche les libellés à partir de 920 px. Le rail large mesure 185 px. La réserve de contenu et les marges système évitent le recouvrement des commandes. Les écrans immersifs, dont Partie et Révision, restent sur le mode sans barre d’onglets de l’application.
+
+## Vérification
+
+Vérifier la disposition avec les deux thèmes, les paliers Rapid aux limites, la présence de texte long dans l’objectif et l’accès au dernier contenu dans chaque orientation. La Partie garde les mesures de référence de P2-10. [Validation de P2-14](p2-14/VALIDATION.md)

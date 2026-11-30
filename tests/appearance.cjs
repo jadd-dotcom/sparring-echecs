@@ -17,14 +17,17 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2653}\u{2660}-\u{26FF}\u{2700}-\u
   p.on('pageerror', (e) => errors.push(e.message));
   const theme = () => p.evaluate(() => document.documentElement.dataset.theme);
   const bg = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const systemColor = () => p.locator('meta[name="theme-color"]').getAttribute('content');
   await p.goto(URL);
   await p.getByRole('heading', { name: 'Sparring Échecs' }).waitFor();
   assert(await theme() === 'dark' && await bg() === 'rgb(18, 25, 34)', `thème sombre par défaut (fond Ardoise ${await bg()}), même si l’appareil est en clair`);
+  assert(await systemColor() === '#121922', 'barre système Ardoise sombre');
   const font = await p.evaluate(async () => { await document.fonts.ready; return document.fonts.check('700 16px "IBM Plex Sans"') && [...document.fonts].some((f) => f.family.includes('IBM Plex Sans') && f.status === 'loaded'); });
   assert(font, 'police IBM Plex Sans chargée (fichier local)');
 
   await p.goto(URL + '#/settings');
   await p.getByRole('radiogroup', { name: 'Thème' }).getByText('Clair').tap();
+  assert(await systemColor() === '#edf3f8', 'barre système Ardoise claire');
   assert(await theme() === 'light' && await bg() === 'rgb(237, 243, 248)', 'Réglages → Clair : fond Ardoise clair appliqué immédiatement');
   for (let i = 0; i < 50 && await p.evaluate(() => window.__db.meta.get('theme').then((m) => m?.value)) !== 'light'; i++) await p.waitForTimeout(50);
   await p.reload();
@@ -34,6 +37,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2653}\u{2660}-\u{26FF}\u{2700}-\u
   assert(await theme() === 'light', 'Auto : suit l’appareil (clair)');
   await p.emulateMedia({ colorScheme: 'dark' });
   await p.waitForTimeout(200);
+  assert(await systemColor() === '#121922', 'barre système : suit le changement Auto');
   assert(await theme() === 'dark', 'Auto : bascule en sombre quand l’appareil passe en sombre');
   await p.getByRole('radiogroup', { name: 'Thème' }).getByText('Sombre').tap();
 

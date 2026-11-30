@@ -1,3 +1,9 @@
+/* Source Serif 4 · titres d’Aujourd’hui (SIL Open Font License 1.1). */
+@font-face {
+  font-family: 'Source Serif 4'; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url('./assets/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+}
+
 /* IBM Plex Sans, sous-ensemble latin (SIL Open Font License 1.1). */
 @font-face {
   font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 100 700; font-display: swap;
@@ -621,12 +627,28 @@ button.goal-dot:active:not(:disabled)::before { box-shadow: 0 1px 0 var(--raised
 .line-plan .why { margin: 0; }
 
 /* ---------------------------------------------------------------- Navigation par onglets */
+/* Panneaux et états actifs de la présentation Sobre. */
+:root {
+  --sobre-line: color-mix(in srgb, var(--line) 62%, var(--surface));
+  --sobre-active: color-mix(in srgb, var(--accent) 13%, var(--surface));
+}
 .app.with-tabbar { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; justify-content: center;
-  background: var(--surface); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-.tabbar .tab { flex: 1; max-width: 160px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 2px; color: var(--muted); text-decoration: none; font-size: .78rem; font-weight: 700; border-radius: 10px; }
-.tabbar .tab.active { color: var(--tab-active); }
+.app.with-tabbar > main { min-width: 0; }
+.tabbar {
+  position: fixed; inset: auto 0 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--sobre-line);
+  padding: 4px max(4px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+}
+.tabbar-brand, button.tabbar-settings { display: none; }
+.tabbar-items { display: flex; justify-content: center; gap: 2px; }
+.tabbar .tab {
+  flex: 1; min-width: 44px; max-width: 160px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; color: var(--muted); text-decoration: none; font-size: clamp(.66rem, 3vw, .78rem); font-weight: 700;
+  border: 1px solid transparent; border-radius: 8px; padding: 3px 0;
+}
+.tabbar .tab.active {
+  color: var(--tab-active); border-color: var(--line); background: var(--sobre-active);
+  box-shadow: inset 0 -3px var(--accent);
+}
 .tabbar .tab-ico { position: relative; display: inline-flex; }
 .tabbar .tab-ico svg { width: 26px; height: 26px; }
 .tabbar .tab-badge { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
@@ -634,6 +656,48 @@ button.goal-dot:active:not(:disabled)::before { box-shadow: 0 1px 0 var(--raised
   font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-feature-settings: 'cv11', 'ss01'; }
 .tabbar .tab-label { white-space: nowrap; }
 @media (min-width: 700px) { .tabbar .tab { font-size: .9rem; flex-direction: row; gap: 8px; } }
+@media (orientation: landscape) and (min-width: 600px) {
+  .app.with-tabbar {
+    padding-inline-start: calc(var(--menu-space) + 16px);
+    padding-bottom: 24px;
+  }
+  :root { --menu-space: 76px; }
+  .tabbar {
+    inset: calc(12px + env(safe-area-inset-top)) auto calc(12px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));
+    width: calc(var(--menu-space) - 16px); display: flex; flex-direction: column; padding: 6px; gap: 8px;
+    border: 1px solid var(--sobre-line); border-radius: 13px; overflow-y: auto;
+  }
+  .tabbar-items { flex-direction: column; gap: 4px; }
+  .tabbar .tab { flex: auto; min-height: 48px; max-width: none; padding-inline: 0; }
+  .tabbar .tab.active { box-shadow: inset 3px 0 var(--accent); }
+  button.tabbar-settings {
+    display: flex; flex: none; min-width: 44px; margin: auto 0 0; padding: 5px; border: 1px solid var(--line);
+    border-radius: 8px; box-shadow: none; font-size: .9rem; gap: 8px;
+  }
+  .tabbar-settings > svg { flex: none; }
+  .today .today-settings { display: none; }
+}
+@media (orientation: landscape) and (600px <= width < 920px) {
+  .tabbar .tab-label {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .tabbar .tab-badge { right: -10px; }
+}
+@media (orientation: landscape) and (min-width: 920px) {
+  :root { --menu-space: 210px; }
+  .tabbar {
+    inset-inline-start: max(calc(14px + env(safe-area-inset-left)), calc((100% - 1200px) / 2 + 14px));
+    width: 185px; padding: 16px 10px 12px;
+  }
+  .tabbar-brand {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 0 0 13px;
+    border-bottom: 1px solid var(--sobre-line); font-size: .95rem; font-weight: 700;
+  }
+  .tabbar-brand > svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
+  .tabbar .tab { justify-content: flex-start; gap: 12px; padding-inline: 9px; }
+  .tabbar .tab-ico svg { width: 22px; height: 22px; }
+  button.tabbar-settings { justify-content: flex-start; padding-inline: 9px; }
+}
 
 /* Cartes plates (le reste de l'écran) et rangées de navigation */
 .card.flat { box-shadow: none; border: 1px solid var(--line); }
@@ -654,25 +718,76 @@ button.icon-btn { min-width: 48px; min-height: 48px; padding: 8px; background: t
 button.icon-btn svg { width: 26px; height: 26px; }
 button.main-action { width: 100%; min-height: 60px; font-size: 1.2rem; margin: 10px 0 6px; border-radius: 14px; }
 
-/* Aujourd'hui */
-.today-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-.level-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 14px; border-radius: 18px;
-  background: var(--surface-2); font-weight: 800; font-variant-numeric: tabular-nums; }
-.today h1 { font-size: 1.6rem; margin: 6px 0 0; }
-.today-date { margin: 0 0 12px; text-transform: none; }
-.goal-card.compact .goal-rule { font-size: 1.02rem; }
-.session h2 { font-size: 1.15rem; margin: 0 0 8px; }
-.session-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-button.step-btn { width: 100%; justify-content: flex-start; gap: 12px; text-align: left; padding: 8px 12px; }
-.session-step .step-check { flex: none; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: var(--surface-2); font-weight: 800; }
-.session-step.done .step-check { background: var(--ok-fill); color: var(--ok-ink); }
-.session-step.done .step-check svg { width: 18px; height: 18px; }
+/* Aujourd’hui · panneaux Sobre et classement Chess.com Rapid. */
+.home.today { max-width: 1060px; }
+.today-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 0; margin-bottom: 17px; }
+.today-brand { font-size: .96rem; font-weight: 650; margin: 0 0 4px; }
+.today-top h1 { font: 650 clamp(2.2rem, 5.8vw, 3.5rem)/1.04 'Source Serif 4', Georgia, serif; margin: 0; letter-spacing: -.035em; }
+.today-date { font-size: .9rem; margin: 4px 0 0; }
+.today-tools { display: flex; gap: 4px; align-items: center; }
+.today-tools .icon-btn { margin: 0; }
+.level-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 10px; border-radius: 16px;
+  background: var(--surface-2); color: var(--muted); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.today-overview { display: grid; gap: 14px; }
+.today-panel.card.flat { border-color: var(--sobre-line); border-radius: 12px; }
+.today-overview .today-panel { margin: 0; min-width: 0; }
+.today-overview + .session { margin-top: 14px; }
+.today-panel h2 { font-size: 1.22rem; margin: 0 0 7px; }
+.today-panel h2.today-panel-label { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.today-next { display: flex; flex-direction: column; align-items: start; }
+.today-next-name { font-weight: 700; font-size: 1.25rem; margin: 0; line-height: 1.2; }
+.today-next .small { margin: 4px 0 12px; }
+.today-next .main-action { min-height: 54px; justify-content: space-between; border-radius: 8px; margin: auto 0 4px; }
+.today-next .main-action .ico { margin: 0; }
+.today-next [data-testid="session-done"] { margin: 0; }
+.today-objective .card.goal-card { padding: 0; margin: 0; background: transparent; border: 0; box-shadow: none; }
+.today-objective .goal-card .goal-rule { font-size: .94rem; line-height: 1.32; }
+.today-objective .goal-card .goal-dots { margin-inline: -4px; }
+.today-rapid p { margin-block: 7px; }
+.rapid-result { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.rapid-rating { color: var(--accent); font: 680 2.6rem/1 'Source Serif 4', Georgia, serif; }
+.rapid-change { color: var(--muted); }
+.rapid-change b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rapid-milestones { background: var(--bg); padding: 5px 6px 8px; margin-top: 10px; border-radius: 7px; }
+.rapid-milestones > p { margin: 0 0 4px; }
+.rapid-milestones ol { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; margin: 0; }
+.rapid-milestones li { display: grid; gap: 3px; justify-items: center; text-align: center; color: var(--muted);
+  font-variant-numeric: tabular-nums; font-size: clamp(.68rem, 1.55vw, .82rem); white-space: nowrap; }
+.rapid-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); }
+.rapid-milestones .reached, .rapid-milestones .up-next { color: var(--accent); font-weight: 700; }
+.rapid-milestones .reached .rapid-dot { background: var(--accent); border-color: var(--accent); }
+.rapid-milestones .up-next .rapid-dot { border-color: var(--accent); }
+.rapid-bar { display: block; width: 100%; height: 8px; margin: 8px 0 0; accent-color: var(--accent); }
+.today-rapid .rapid-next b { color: var(--ink); }
+.rapid-import { margin: 10px 0 4px; }
+.today .session h2 { font-size: 1.18rem; margin: 0 0 8px; }
+.session-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+button.step-btn { width: 100%; justify-content: flex-start; gap: 10px; text-align: left; padding: 5px 9px; margin: 0; border-radius: 8px; }
+.session-step .step-check {
+  position: relative; flex: none; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); color: var(--accent); border: 1px solid var(--sobre-line);
+}
+.session-step .step-check svg { width: 18px; height: 18px; }
+.step-completed {
+  position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; display: grid; place-items: center;
+  border-radius: 5px; background: var(--ok-fill); color: var(--ok-ink);
+}
+.session-step .step-completed svg { width: 13px; height: 13px; }
 .session-step.done .step-text b { color: var(--muted); }
-.session-step.next button.step-btn { border-color: var(--primary); }
-.step-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.session-step.next button.step-btn { border-color: var(--line); background: var(--sobre-active); box-shadow: inset 3px 0 var(--accent); }
+.step-text { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .step-min { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .today-links { margin-top: 12px; }
+.today :is(button, a):focus-visible, .tabbar :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media (min-width: 700px) {
+  .today-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-next { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (min-width: 920px) {
+  .today-overview { grid-template-columns: minmax(0, .96fr) minmax(0, 1.02fr) minmax(0, 1.04fr); }
+  .today-next { grid-column: auto; }
+  .today-overview .today-panel { padding-inline: 12px; }
+}
 
 /* Jouer */
 .segmented { display: flex; gap: 0; margin: 10px 0 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
@@ -682,16 +797,12 @@ button.step-btn { width: 100%; justify-content: flex-start; gap: 12px; text-alig
 .goal-list { padding-left: 20px; display: grid; gap: 8px; }
 .goal-list li.active b { color: var(--primary); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.today-top { gap: 10px; }
-.today-top h1 { font-size: 1.15rem; margin: 0; flex: 1; }
-.today-date { font-size: .9rem; margin: 2px 0 10px; }
 .goal-card.compact { padding-top: 10px; padding-bottom: 10px; }
 .goal-card.compact .goal-kicker { text-transform: none; letter-spacing: 0; font-size: .95rem; }
 .goal-card.compact .goal-name-inline { color: var(--ink); font-size: 1.05rem; }
 .goal-card.compact .goal-rule { font-size: 1rem; margin-bottom: 6px; }
 .goal-card.compact .goal-dots { margin: 4px 0; }
 .goal-card.compact p { margin: 4px 0; }
-.session .main-action { margin: 4px 0 10px; }
 /* Page d'une ouverture */
 button.link-title { background: transparent; box-shadow: none; padding: 0; min-height: 48px; font-size: inherit; font-weight: 800; color: var(--ink); gap: 4px; }
 button.link-title:active { transform: none; box-shadow: none; }
@@ -791,3 +902,8 @@ button.link-title:active { transform: none; box-shadow: none; }
 .progress-curves h3 { margin: 0 0 4px; }
 .exam-btn { margin: 4px 0 10px; }
 .exam-missed { text-align: left; display: inline-block; }
+
+/* En paysage, le panneau latéral libère le bas de la liste de Lignes. */
+@media (orientation: landscape) and (min-width: 600px) {
+  .app.with-tabbar:has(.opening-lines) { padding-bottom: 8px; }
+}
