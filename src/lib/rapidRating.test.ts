@@ -1,7 +1,7 @@
 // Classement Rapid et paliers (P2-13) : position sur les paliers, dernière partie Rapid importée, écart sur 30 jours.
 import { describe, expect, it } from 'vitest';
 import type { Game } from '../db';
-import { DAY_MS, milestoneProgress, RAPID_MILESTONES, rapidPoints, rapidSummary } from './rapidRating';
+import { DAY_MS, milestoneProgress, RAPID_CHANGE_WINDOW, RAPID_MILESTONES, rapidPoints, rapidSummary } from './rapidRating';
 
 const NOW = Date.UTC(2026, 10, 30, 12);
 let id = 0;
@@ -55,15 +55,35 @@ describe('dernière partie Rapid importée', () => {
   });
 });
 
-describe('écart sur 30 jours', () => {
-  it('écart avec le dernier classement mesuré au plus tard il y a 30 jours', () => {
-    const s = rapidSummary([g('rapid', 512, 1), g('rapid', 470, 31), g('rapid', 455, 45), g('rapid', 500, 10)], NOW);
-    expect(s).toMatchObject({ status: 'ok', change30d: { delta: 42, from: { rating: 470 }, days: 30 } });
+// P2-16 : le point de comparaison est une partie jouée entre 21 et 45 jours avant aujourd'hui, la plus proche de 30 jours.
+// Avant : la plus récente datant d'au moins 30 jours, sans limite d'ancienneté (« sur 30 jours » pouvait couvrir des mois).
+describe('évolution sur environ 30 jours', () => {
+  it('fenêtre : 21 à 45 jours, cible 30', () => {
+    expect(RAPID_CHANGE_WINDOW).toEqual({ min: 21, target: 30, max: 45 });
   });
-  it('pas de partie Rapid vieille de 30 jours : non disponible (null)', () => {
-    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 470, 29)], NOW)).toMatchObject({ status: 'ok', change30d: null });
+  it('point à 30 jours exactement : écart et nombre de jours réels', () => {
+    const s = rapidSummary([g('rapid', 512, 1), g('rapid', 470, 30)], NOW);
+    expect(s).toMatchObject({ status: 'ok', change30d: { delta: 42, from: { rating: 470, date: NOW - 30 * DAY_MS }, days: 30 } });
   });
-  it('aucune partie depuis plus de 30 jours : écart 0 (le classement n’a pas bougé)', () => {
-    expect(rapidSummary([g('rapid', 490, 40)], NOW)).toMatchObject({ status: 'ok', change30d: { delta: 0 } });
+  it('point à 25 jours : retenu, avec 25 jours réels', () => {
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 25)], NOW)).toMatchObject({ status: 'ok', change30d: { delta: 32, days: 25 } });
+  });
+  it('point à 60 jours seulement : non disponible (hors fenêtre)', () => {
+    expect(rapidSummary([g('rapid', 486, 1), g('rapid', 315, 60)], NOW)).toMatchObject({ status: 'ok', change30d: null });
+  });
+  it('aucun point ancien : non disponible ; la partie la plus récente n’est jamais son propre point de comparaison', () => {
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 470, 10)], NOW)).toMatchObject({ status: 'ok', change30d: null });
+    expect(rapidSummary([g('rapid', 490, 30)], NOW)).toMatchObject({ status: 'ok', change30d: null });
+  });
+  it('plusieurs points dans la fenêtre : le plus proche de 30 jours ; à égalité, le plus ancien', () => {
+    const s = rapidSummary([g('rapid', 512, 1), g('rapid', 500, 22), g('rapid', 470, 31), g('rapid', 455, 44), g('rapid', 440, 60)], NOW);
+    expect(s).toMatchObject({ status: 'ok', change30d: { delta: 42, from: { rating: 470 }, days: 31 } });
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 28), g('rapid', 470, 32)], NOW)).toMatchObject({ change30d: { from: { rating: 470 }, days: 32 } });
+  });
+  it('bornes incluses : 21 et 45 jours', () => {
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 21)], NOW)).toMatchObject({ change30d: { days: 21 } });
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 45)], NOW)).toMatchObject({ change30d: { days: 45 } });
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 20.9)], NOW)).toMatchObject({ change30d: null });
+    expect(rapidSummary([g('rapid', 512, 1), g('rapid', 480, 45.1)], NOW)).toMatchObject({ change30d: null });
   });
 });

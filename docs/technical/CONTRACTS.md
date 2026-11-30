@@ -34,7 +34,7 @@ interface MilestoneProgress {
   reached: number[];              // paliers atteints, du plus bas au plus haut
 }
 
-interface RapidChange { delta: number; from: RapidPoint; days: number }   // days = 30
+interface RapidChange { delta: number; from: RapidPoint; days: number }   // days : âge réel de `from`, de 21 à 45 (P2-16)
 ```
 
 Paliers : `RAPID_MILESTONES = [500, 800, 1000, 1200, 1500, 1800]`. Un classement égal à un palier l'a atteint.
@@ -46,9 +46,14 @@ Paliers : `RAPID_MILESTONES = [500, 800, 1000, 1200, 1500, 1800]`. Un classement
   les PGN collés (pas de cadence) et les parties contre Maia.
 - **Dernier classement** : celui de la partie Rapid la plus récente par date de partie. À date égale, c'est la dernière
   enregistrée qui compte.
-- **Écart sur 30 jours** : dernier classement moins le classement de la dernière partie Rapid jouée au plus tard il y a
-  30 jours. `null` s'il n'y a aucune partie Rapid aussi ancienne : l'écart est alors non disponible. Si aucune partie n'a
-  été jouée depuis plus de 30 jours, l'écart vaut 0.
+- **Évolution sur environ 30 jours** (règle P2-16) : dernier classement moins le classement d'une partie de comparaison.
+  - La partie de comparaison est jouée entre 21 et 45 jours avant aujourd'hui (`RAPID_CHANGE_WINDOW`), et c'est la plus
+    proche de 30 jours ; à égalité, la plus ancienne. La partie la plus récente n'est jamais son propre point de
+    comparaison.
+  - `from.date` donne la date réelle de cette partie, et `days` son âge réel en jours (arrondi, de 21 à 45).
+  - Sans partie dans la fenêtre, la valeur est `null` : évolution non disponible.
+  - Avant P2-16, le point était la plus récente partie datant d'au moins 30 jours, sans limite d'ancienneté : « sur 30
+    jours » pouvait couvrir plusieurs mois.
 - **Aucune donnée** : `{ status: 'none' }`. Il n'y a jamais de valeur par défaut, et jamais le niveau de l'appli (échelle
   Maia, « 900 ») : ce sont deux échelles distinctes.
 
@@ -60,6 +65,7 @@ Paliers : `RAPID_MILESTONES = [500, 800, 1000, 1200, 1500, 1800]`. Un classement
 | classement < 500 | `previous: null`, `progress: null` : afficher `pointsToNext` avant 500 (ex. « encore 10 points ») plutôt qu'une barre |
 | entre deux paliers | barre de `previous` à `next` remplie à `progress` |
 | ≥ 1 800 | `next: null` : tous les paliers atteints |
+| `change30d` présent | écrire l'âge réel, « +21 sur 27 jours » (`days`), ou la date réelle (`from.date`), plutôt que « sur 30 jours » fixe |
 | `change30d: null` | pas d'écart affiché (« non disponible ») |
 
 ### Exemple
@@ -69,9 +75,30 @@ Paliers : `RAPID_MILESTONES = [500, 800, 1000, 1200, 1500, 1800]`. Un classement
   "status": "ok",
   "latest": { "rating": 491, "date": 1795950000000, "gameId": 214 },
   "milestones": { "rating": 491, "previous": null, "next": 500, "progress": null, "pointsToNext": 9, "reached": [] },
-  "change30d": { "delta": 21, "from": { "rating": 470, "date": 1793300000000, "gameId": 180 }, "days": 30 }
+  "change30d": { "delta": 21, "from": { "rating": 470, "date": 1793300000000, "gameId": 180 }, "days": 31 }
 }
 ```
 
-Autres fonctions exportées, pures : `milestoneProgress(rating)`, `rapidPoints(games)` et `rapidSummary(games, now)`. Tests :
+Autres fonctions exportées, pures : `milestoneProgress(rating)`, `rapidPoints(games)`, `comparisonPoint(points, now)` et
+`rapidSummary(games, now)`. Tests :
 `src/lib/rapidRating.test.ts` et `src/rapidRatingService.test.ts`.
+
+## Bilan de fin de révision (P2-16)
+
+`src/lib/reviseTally.ts`, fonctions pures utilisées par `src/screens/Revise.tsx`.
+
+```ts
+type CardOutcome = 'ok' | 'ko' | 'skipped' | 'skipped-after-fail';
+interface ReviseTally { ok: number; ko: number; skipped: number; presented: number }   // ok + ko + skipped = presented
+
+tallyOutcomes(outcomes: CardOutcome[]): ReviseTally
+skipOutcome(failedBefore: boolean): CardOutcome   // carte passée : après un essai raté → 'skipped-after-fail'
+tallyText(t: ReviseTally): string                  // « 6 justes · 8 à retravailler · 1 passée »
+```
+
+Règles :
+- chaque carte présentée compte une fois ;
+- une carte passée après un essai raté compte « à retravailler » (l'essai est déjà enregistré et la carte revient
+  demain) ;
+- une carte passée sans essai compte « passée » ; la mention n'apparaît que s'il y en a au moins une.
+

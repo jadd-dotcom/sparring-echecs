@@ -110,8 +110,10 @@ const RED = 'rgba(220,40,40,.85)';
   const ok = await p.evaluate((cid) => window.__db.cards.get(cid), card.id);
   assert(ok.step === 2 && ok.due > tomorrow, 'réussie du premier coup : la carte avance (' + ok.due + ')');
 
-  // Passer : la carte revient demain, sans essai compté.
+  // Passer : la carte revient demain, sans essai compté. Elle est la seule de la file (les autres cartes, dont les
+  // nouvelles positions de répertoire, sont repoussées) : l'écran de fin la compte à part (P2-16).
   await p.evaluate(([cid, t]) => window.__db.cards.update(cid, { due: t }), [card.id, t]);
+  await p.evaluate((cid) => window.__db.cards.filter((c) => c.id !== cid).modify({ due: '2099-01-01' }), card.id);
   await p.goto(URL + '#/'); await p.goto(URL + '#/revise');
   await p.getByTestId('instruction').waitFor();
   const n0 = (await p.evaluate((cid) => window.__db.cards.get(cid), card.id)).attempts.length;
@@ -119,6 +121,9 @@ const RED = 'rgba(220,40,40,.85)';
   await p.waitForTimeout(500);
   const sk = await p.evaluate((cid) => window.__db.cards.get(cid), card.id);
   assert(sk.due === tomorrow && sk.attempts.length === n0, 'Passer : la carte revient demain');
+  await p.getByRole('heading', { name: 'Révision du jour terminée' }).waitFor();
+  const bilan = (await p.getByRole('heading', { name: 'Révision du jour terminée' }).locator('xpath=following-sibling::p[1]').innerText()).trim();
+  assert(bilan === '0 juste · 0 à retravailler · 1 passée', `bilan de fin : carte passée sans essai comptée à part (« ${bilan} »)`);
 
   // Toutes mes cartes : origine visible, suppression.
   await p.goto(URL + '#/cards');

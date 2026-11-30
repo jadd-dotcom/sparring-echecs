@@ -173,10 +173,11 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   });
   await rapid.getByTestId('rapid-rating').filter({ hasText: /^490$/ }).waitFor();
   assert(await rapid.locator('time').getAttribute('datetime') === latest.date
-    && (await rapid.getByTestId('rapid-change').innerText()).includes('+20 sur 30 jours')
+    // P2-16 : l'évolution affiche l'âge réel de la partie de comparaison (ici 35 jours), plus « 30 jours » fixe.
+    && (await rapid.getByTestId('rapid-change').innerText()).includes('+20 sur 35 jours')
     && (await rapid.getByTestId('rapid-next').innerText()).includes('10 points avant 500')
     && await rapid.getByRole('progressbar').count() === 0,
-  'sous 500 : dernier Rapid (Blitz ignoré), date de la partie, +20 sur 30 jours et 10 points restants sans barre');
+  'sous 500 : dernier Rapid (Blitz ignoré), date de la partie, +20 sur 35 jours (âge réel) et 10 points restants sans barre');
 
   const updateRating = (rating) => p.evaluate(({ id, rating }) => window.__db.games.update(id, { 'ext.me.rating': rating }), { id: latest.id, rating });
   await updateRating(650);

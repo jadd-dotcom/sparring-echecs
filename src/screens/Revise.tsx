@@ -17,6 +17,7 @@ import { fillThreatCards } from '../threatService';
 import MateExercise from '../MateExercise';
 import { MATE_LEVELS } from '../lib/mates';
 import { BookOpen, CircleCheck, CircleX, Crown, Layers } from '../icons';
+import { skipOutcome, tallyOutcomes, tallyText, type CardOutcome } from '../lib/reviseTally';
 
 type Outcome = { ok: boolean; uci: string; san: string };
 
@@ -26,7 +27,11 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
   const [queue, setQueue] = useState<Card[] | null>(null);
   const [checking, setChecking] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [stats, setStats] = useState({ ok: 0, ko: 0 });
+  // Issue de chaque carte présentée (juste, à retravailler, passée) : le bilan de fin les compte toutes (P2-16).
+  const [outcomes, setOutcomes] = useState<CardOutcome[]>([]);
+  const count = (o: CardOutcome) => setOutcomes((xs) => [...xs, o]);
+  const onResult = (ok: boolean) => count(ok ? 'ok' : 'ko');
+  const onSkip = (failedBefore: boolean) => count(skipOutcome(failedBefore));
 
   const [openingName, setOpeningName] = useState<Record<string, string>>({});
   useEffect(() => { reviewQueue(opening, { only }).then(setQueue); }, [opening, only]);
@@ -67,7 +72,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
     return (
       <div className="card center">
         <h2>{only === 'threat' ? 'Lis la menace : terminé' : 'Révision du jour terminée'}</h2>
-        <p>{stats.ok} juste{stats.ok > 1 ? 's' : ''} · {stats.ko} à retravailler</p>
+        <p>{tallyText(tallyOutcomes(outcomes))}</p>
         <div className="row center-row">
           <button className="primary" data-testid="session-back" onClick={() => { endStep(); go({ name: 'home' }); }}>Retour à Aujourd’hui</button>
           <button onClick={() => go({ name: 'cards' })}><Layers aria-hidden className="ico" />Toutes mes cartes</button>
@@ -85,7 +90,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
           onDone={async (run) => {
             const ok = run.outcome === 'mate';
             await db.cards.update(card.id!, { ...schedule(card, ok, dayKey()), attempts: [...card.attempts, { date: Date.now(), uci: run.moves.join(' '), ok }] });
-            setStats((st) => ({ ok: st.ok + (ok ? 1 : 0), ko: st.ko + (ok ? 0 : 1) }));
+            onResult(ok);
             setOutcome({ ok, uci: '', san: '' });
           }} />
         {outcome && <div className="row mate-next"><button className="primary" onClick={() => { setOutcome(null); setQueue(queue.slice(1)); }}>Suivante</button></div>}
@@ -97,11 +102,10 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
   const nextCard = () => { setOutcome(null); setQueue(queue.slice(1)); };
   if (card.kind === 'trap') {
     const trap = TRAPS.find((t) => t.id === card.trapId);
-    if (!trap) return <div className="card">Piège introuvable. <button onClick={nextCard}>Suivante</button></div>;
+    if (!trap) return <div className="card">Piège introuvable. <button onClick={() => { count('skipped'); nextCard(); }}>Suivante</button></div>;
     return (
       <>
-        <TrapReview key={card.id} card={card} trap={trap} remaining={queue.length} onNext={nextCard}
-          onResult={(ok) => setStats((st) => ({ ok: st.ok + (ok ? 1 : 0), ko: st.ko + (ok ? 0 : 1) }))} />
+        <TrapReview key={card.id} card={card} trap={trap} remaining={queue.length} onNext={nextCard} onResult={onResult} />
         {allCards}
       </>
     );
@@ -109,8 +113,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
   if (card.kind === 'threat') {
     return (
       <>
-        <ReviseThreat key={card.id} card={card} remaining={queue.length} onNext={nextCard}
-          onResult={(ok) => setStats((st) => ({ ok: st.ok + (ok ? 1 : 0), ko: st.ko + (ok ? 0 : 1) }))} />
+        <ReviseThreat key={card.id} card={card} remaining={queue.length} onNext={nextCard} onResult={onResult} onSkip={onSkip} />
         {allCards}
       </>
     );
@@ -118,8 +121,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
   if (card.kind !== 'drill') {
     return (
       <>
-        <ReviseMistake key={card.id} card={card} remaining={queue.length} onNext={nextCard}
-          onResult={(ok) => setStats((st) => ({ ok: st.ok + (ok ? 1 : 0), ko: st.ko + (ok ? 0 : 1) }))} />
+        <ReviseMistake key={card.id} card={card} remaining={queue.length} onNext={nextCard} onResult={onResult} onSkip={onSkip} />
         {allCards}
       </>
     );
@@ -137,7 +139,7 @@ export default function Revise({ opening, only }: { opening?: string; only?: 'th
       const next = isNew ? { step: 0, due: addDays(today, INTERVALS[0]) } : schedule(card, ok, today);
       if (isNew) await markIntroduced();
       await db.cards.update(card.id!, { ...next, attempts: [...card.attempts, { date: Date.now(), uci, ok }] });
-      setStats((st) => ({ ok: st.ok + (ok ? 1 : 0), ko: st.ko + (ok ? 0 : 1) }));
+      onResult(ok);
       setOutcome({ ok, uci, san });
     } finally { setChecking(false); }
   }
