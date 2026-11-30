@@ -1,0 +1,77 @@
+# Contrats de données pour l'interface
+
+Fonctions de logique que l'interface peut appeler sans lire leur code. Chaque contrat donne le nom, les types, les cas
+sans donnée et un exemple. Toute modification d'un contrat passe par une note dans `docs/project/HANDOFF.md`.
+
+## Classement Chess.com Rapid et paliers (P2-13)
+
+Pour la carte « Ma progression » de l'écran Aujourd'hui. Lecture seule : rien n'est écrit dans la base.
+
+### Appel
+
+```ts
+import { loadRapidSummary } from '../rapidRatingService';
+import type { RapidSummary } from '../lib/rapidRating';
+
+const s: RapidSummary = await loadRapidSummary();   // maintenant ; loadRapidSummary(now) pour un instant précis
+```
+
+### Types (`src/lib/rapidRating.ts`)
+
+```ts
+type RapidSummary =
+  | { status: 'none' }                       // aucune partie Rapid importée de Chess.com
+  | { status: 'ok'; latest: RapidPoint; milestones: MilestoneProgress; change30d: RapidChange | null };
+
+interface RapidPoint { rating: number; date: number; gameId: number }   // date : fin de la partie, en ms
+
+interface MilestoneProgress {
+  rating: number;                 // = latest.rating
+  previous: number | null;        // dernier palier atteint ; null sous 500
+  next: number | null;            // prochain palier ; null à 1 800 et plus
+  progress: number | null;        // de 0 à 1 entre previous et next ; null sous 500 et à 1 800 et plus
+  pointsToNext: number | null;    // next − rating ; null à 1 800 et plus
+  reached: number[];              // paliers atteints, du plus bas au plus haut
+}
+
+interface RapidChange { delta: number; from: RapidPoint; days: number }   // days = 30
+```
+
+Paliers : `RAPID_MILESTONES = [500, 800, 1000, 1200, 1500, 1800]`. Un classement égal à un palier l'a atteint.
+
+### Règles
+
+- **Source** : uniquement les parties importées de Chess.com (`source === 'chesscom'`), en cadence Rapid
+  (`ext.timeClass === 'rapid'`), avec un classement (`ext.me.rating`). Sont exclues les parties Blitz, Bullet et Daily,
+  les PGN collés (pas de cadence) et les parties contre Maia.
+- **Dernier classement** : celui de la partie Rapid la plus récente par date de partie. À date égale, c'est la dernière
+  enregistrée qui compte.
+- **Écart sur 30 jours** : dernier classement moins le classement de la dernière partie Rapid jouée au plus tard il y a
+  30 jours. `null` s'il n'y a aucune partie Rapid aussi ancienne : l'écart est alors non disponible. Si aucune partie n'a
+  été jouée depuis plus de 30 jours, l'écart vaut 0.
+- **Aucune donnée** : `{ status: 'none' }`. Il n'y a jamais de valeur par défaut, et jamais le niveau de l'appli (échelle
+  Maia, « 900 ») : ce sont deux échelles distinctes.
+
+### À afficher selon le cas
+
+| Cas | Données utiles |
+|---|---|
+| `status: 'none'` | état vide : aucune partie Rapid importée |
+| classement < 500 | `previous: null`, `progress: null` : afficher `pointsToNext` avant 500 (ex. « encore 10 points ») plutôt qu'une barre |
+| entre deux paliers | barre de `previous` à `next` remplie à `progress` |
+| ≥ 1 800 | `next: null` : tous les paliers atteints |
+| `change30d: null` | pas d'écart affiché (« non disponible ») |
+
+### Exemple
+
+```json
+{
+  "status": "ok",
+  "latest": { "rating": 491, "date": 1795950000000, "gameId": 214 },
+  "milestones": { "rating": 491, "previous": null, "next": 500, "progress": null, "pointsToNext": 9, "reached": [] },
+  "change30d": { "delta": 21, "from": { "rating": 470, "date": 1793300000000, "gameId": 180 }, "days": 30 }
+}
+```
+
+Autres fonctions exportées, pures : `milestoneProgress(rating)`, `rapidPoints(games)` et `rapidSummary(games, now)`. Tests :
+`src/lib/rapidRating.test.ts` et `src/rapidRatingService.test.ts`.
