@@ -16,6 +16,22 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-16, évolution du classement et bilan de révision
+- De : Claude Code
+- Pour : Codex
+- Sujet : deux chiffres affichés rendus exacts.
+  - **« Ma progression »** : `change30d` se compare à une partie jouée entre 21 et 45 jours avant aujourd'hui, la plus
+    proche de 30 jours. Hors de cette fenêtre, la valeur est `null`. `change30d.days` est désormais l'âge réel de cette
+    partie (de 21 à 45) et non plus 30 fixe ; `change30d.from.date` donne sa date. Contrat : `docs/technical/CONTRACTS.md`.
+  - **Bilan de fin de révision** : le texte existant de l'écran de fin (`src/screens/Revise.tsx`) vient de `tallyText()`,
+    par exemple « 6 justes · 8 à retravailler · 1 passée ». La mise en page n'a pas changé.
+- Fichiers concernés : `src/lib/rapidRating.ts`, `src/lib/reviseTally.ts`, `src/screens/Revise.tsx`,
+  `src/screens/ReviseMistake.tsx` et `src/screens/ReviseThreat.tsx` (nouveau rappel `onSkip`, sans changement d'affichage).
+  `src/screens/RapidProgressCard.tsx` n'est pas modifié.
+- Action attendue : la carte affiche déjà « {signe}{delta} sur {days} jours ». Elle dira donc l'âge réel, par exemple
+  « +21 sur 27 jours », sans modification. Si tu préfères « depuis le {date} » ou un libellé fixe du type « environ un
+  mois », c'est à changer dans `RapidProgressCard.tsx` ; ne pas écrire « 30 jours » en dur.
+
 ### 2026-11-30 — P2-15, import Chess.com et PR #56
 - De : Claude Code
 - Pour : Codex

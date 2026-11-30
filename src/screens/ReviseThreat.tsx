@@ -30,8 +30,10 @@ type Try = { uci: string; san: string; ok: boolean };
 const fmtDate = (t?: number) => (t ? new Date(t).toLocaleDateString('fr-FR') : '');
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
-export default function ReviseThreat({ card, remaining, onNext, onResult }: {
+export default function ReviseThreat({ card, remaining, onNext, onResult, onSkip }: {
   card: Card; remaining: number; onNext: () => void; onResult: (ok: boolean) => void;
+  /** Carte passée (étape 1) ; `failedBefore` : un essai raté a déjà été enregistré (elle compte alors « à retravailler »). */
+  onSkip: (failedBefore: boolean) => void;
 }) {
   const [origin, setOrigin] = useState<CardOrigin | null>(null);
   const [phase, setPhase] = useState<Phase>('read');
@@ -118,6 +120,7 @@ export default function ReviseThreat({ card, remaining, onNext, onResult }: {
 
   async function skip() {
     await db.cards.update(card.id!, { due: addDays(dayKey(), 1) });
+    onSkip(failed1 > 0);
     onNext();
   }
 

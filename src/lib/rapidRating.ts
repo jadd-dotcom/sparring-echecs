@@ -46,25 +46,49 @@ export function rapidPoints(games: Pick<Game, 'id' | 'source' | 'ext' | 'date'>[
 
 export const DAY_MS = 86_400_000;
 
-/** Écart sur 30 jours : classement actuel moins le dernier classement mesuré au plus tard il y a 30 jours. */
-export interface RapidChange { delta: number; from: RapidPoint; days: number }
+/**
+ * Fenêtre du point de comparaison de l'évolution « sur 30 jours » (P2-16) : une partie Rapid jouée entre 21 et 45 jours
+ * avant aujourd'hui, la plus proche de 30 jours. Plus récente, l'écart ne couvrirait que quelques semaines ; plus ancienne,
+ * il couvrirait plusieurs mois. Hors de la fenêtre : non disponible.
+ */
+export const RAPID_CHANGE_WINDOW = { min: 21, target: 30, max: 45 } as const;
+
+/** Évolution : classement actuel moins celui du point de comparaison, et l'âge réel de ce point. */
+export interface RapidChange {
+  delta: number;
+  /** Partie de comparaison (sa date réelle est `from.date`). */
+  from: RapidPoint;
+  /** Jours réels entre la partie de comparaison et aujourd'hui (arrondis), entre 21 et 45. */
+  days: number;
+}
 
 export type RapidSummary =
   | { status: 'none' }
   | { status: 'ok'; latest: RapidPoint; milestones: MilestoneProgress; change30d: RapidChange | null };
 
 /**
- * Résumé pour l'écran Aujourd'hui : dernier classement Rapid importé (partie la plus récente par date de partie), sa
- * position sur les paliers, et l'écart avec le classement d'il y a 30 jours (null : aucune partie Rapid aussi ancienne).
- * Sans partie Rapid : `{ status: 'none' }`, jamais une valeur par défaut.
+ * Point de comparaison : parmi les parties Rapid autres que la plus récente, celle dont l'âge (en jours, à `now`) est dans
+ * la fenêtre [21, 45] et le plus proche de 30 ; à égalité, la plus ancienne. Aucune : null.
  */
-export function rapidSummary(games: Pick<Game, 'id' | 'source' | 'ext' | 'date'>[], now = Date.now(), days = 30): RapidSummary {
+export function comparisonPoint(points: RapidPoint[], now: number, w: { min: number; target: number; max: number } = RAPID_CHANGE_WINDOW): RapidPoint | null {
+  const age = (p: RapidPoint) => (now - p.date) / DAY_MS;
+  const inWindow = points.slice(1).filter((p) => age(p) >= w.min && age(p) <= w.max);
+  inWindow.sort((a, b) => Math.abs(age(a) - w.target) - Math.abs(age(b) - w.target) || a.date - b.date);
+  return inWindow[0] ?? null;
+}
+
+/**
+ * Résumé pour l'écran Aujourd'hui : dernier classement Rapid importé (partie la plus récente par date de partie), sa
+ * position sur les paliers, et l'évolution depuis une partie jouée il y a environ 30 jours (fenêtre RAPID_CHANGE_WINDOW ;
+ * null hors fenêtre). Sans partie Rapid : `{ status: 'none' }`, jamais une valeur par défaut.
+ */
+export function rapidSummary(games: Pick<Game, 'id' | 'source' | 'ext' | 'date'>[], now = Date.now()): RapidSummary {
   const points = rapidPoints(games);
   if (!points.length) return { status: 'none' };
   const latest = points[0];
-  const from = points.find((p) => p.date <= now - days * DAY_MS);
+  const from = comparisonPoint(points, now);
   return {
     status: 'ok', latest, milestones: milestoneProgress(latest.rating),
-    change30d: from ? { delta: latest.rating - from.rating, from, days } : null,
+    change30d: from ? { delta: latest.rating - from.rating, from, days: Math.round((now - from.date) / DAY_MS) } : null,
   };
 }

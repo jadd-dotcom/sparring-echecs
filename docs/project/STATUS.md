@@ -66,6 +66,11 @@ import limité par le processeur ; la PR #56 ne dégrade pas l'import (mêmes du
 fiabilisé », soumise à validation.
 La PR #57 a depuis été fusionnée dans `main` (`37d8a7d`).
 
+P2-16 — Exactitude de deux chiffres affichés (Claude Code). L'évolution du classement « sur 30 jours » se compare à une
+partie jouée entre 21 et 45 jours avant aujourd'hui, avec l'âge réel exposé (`days`, `from.date`). Le bilan de fin de
+révision compte toutes les cartes présentées : une carte passée après un essai raté compte « à retravailler », une carte
+passée sans essai apparaît à part. PR « P2-16 : exactitude du bilan et de l'évolution du classement », soumise à validation.
+
 ## Blocages
 Aucun.
 

@@ -23,8 +23,10 @@ type End = { solved: boolean; byUser?: Try; skipped?: boolean };
 
 const fmtDate = (t?: number) => (t ? new Date(t).toLocaleDateString('fr-FR') : '');
 
-export default function ReviseMistake({ card, remaining, onNext, onResult }: {
+export default function ReviseMistake({ card, remaining, onNext, onResult, onSkip }: {
   card: Card; remaining: number; onNext: () => void; onResult: (ok: boolean) => void;
+  /** Carte passée ; `failedBefore` : un essai raté a déjà été enregistré (elle compte alors « à retravailler »). */
+  onSkip: (failedBefore: boolean) => void;
 }) {
   const [origin, setOrigin] = useState<CardOrigin | null>(null);
   const [detail, setDetail] = useState<ErrorDetail | null | undefined>(undefined);
@@ -91,6 +93,7 @@ export default function ReviseMistake({ card, remaining, onNext, onResult }: {
 
   async function skip() {
     await db.cards.update(card.id!, { due: addDays(dayKey(), 1) });
+    onSkip(failed > 0);
     onNext();
   }
 
