@@ -53,8 +53,13 @@ P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). V
 P2-12 — Parcours « 10 coups contre Maia » du contrôle `build` fiabilisé (Claude Code), fusionné dans `main` (PR #54) ;
 contrôle et publication de `main` (`5625568`) réussis.
 
-P2-13 — Classement Rapid et paliers, donnée pour l'écran Aujourd'hui (Claude Code) : `loadRapidSummary()`, contrat dans
-[CONTRACTS.md](../technical/CONTRACTS.md). Aucun affichage. PR « P2-13 : classement Rapid et paliers », soumise à validation.
+P2-13 — Classement Rapid et paliers (Claude Code) : `loadRapidSummary()`, contrat dans
+[CONTRACTS.md](../technical/CONTRACTS.md), fusionné dans `main` (PR #55).
+
+P2-15 — Parcours d'import Chess.com fiabilisé (Claude Code). Le délai fixe de 60 s du test était trop court pour un
+import limité par le processeur ; la PR #56 ne dégrade pas l'import (mêmes durées que `main`). `tests/report.cjs` vérifie
+« ce que je pensais » dans le PGN annoté ([TESTS.md](../technical/TESTS.md)). PR « P2-15 : parcours d'import Chess.com
+fiabilisé », soumise à validation.
 
 ## Blocages
 Aucun.
