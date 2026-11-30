@@ -2,6 +2,7 @@
 // leçon, une ligne jouée, une carte de révision. Usage : node tests/ci-critical.cjs <dossier> [url]
 const { chromium, devices } = require('playwright');
 const { Chess } = require('chess.js');
+const fs = require('fs');
 const OUT = process.argv[2] || '/tmp';
 const URL = process.argv[3] || 'http://localhost:4173/sparring-echecs/';
 const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log('ok -', m); };
@@ -26,22 +27,49 @@ const LONDON = ['d4', 'd5', 'Bf4', 'Nf6', 'e3', 'c5', 'c3', 'Nc6', 'Nd2', 'e6', 
   assert(true, '« Continuer » ouvre l’échauffement');
 
   // 2. 10 coups contre Maia (partie comptée).
+  // Mes coups : le meilleur coup de Stockfish (crochet de test __sfBest, 100 ms), jamais un coup qui finit la partie.
+  // Avant P2-12, le test poussait des pions au hasard (a3, b3, c3, d3…) : Maia matait parfois avant le 10e coup
+  // (7 % des parties simulées, ex. 7…Qh4+ 8.Ke2 Qf2#), la partie se terminait et le parcours échouait.
   await p.goto(URL + '#/play');
   await p.getByText('à toi de jouer').waitFor({ timeout: 180000 });
+  await p.waitForFunction(() => typeof window.__sfBest === 'function', null, { timeout: 60000 });
   const cur = () => p.evaluate(() => window.__db.meta.get('current').then((m) => m?.value ?? null));
+  const t0 = Date.now();
+  // En cas d'échec : état réel (position, indicateur de trait, statut de la partie, temps écoulé) et capture d'écran.
+  const diag = async (label) => {
+    const st = await p.evaluate(async () => {
+      const c = (await window.__db.meta.get('current'))?.value ?? null;
+      const last = (await window.__db.games.orderBy('id').last()) ?? null;
+      return { current: c && { uci: c.uci, myColor: c.myColor }, lastGame: last && { id: last.id, result: last.result, termination: last.termination, uci: last.uci, myColor: last.myColor } };
+    });
+    const uci = st.current?.uci ?? st.lastGame?.uci ?? [];
+    const c = new Chess(); for (const u of uci) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    const turn = (await p.getByText('à toi de jouer').count()) ? 'à toi de jouer' : (await p.getByText('réfléchit…').count()) ? 'Maia réfléchit…' : 'aucun';
+    const d = { label, elapsedMs: Date.now() - t0, url: p.url(), fen: c.fen(), moves: c.history().join(' '), plies: uci.length, turnIndicator: turn,
+      status: st.current ? 'partie en cours' : st.lastGame ? `partie terminée : ${st.lastGame.result}, ${st.lastGame.termination}` : 'aucune partie',
+      myColor: st.current?.myColor ?? st.lastGame?.myColor };
+    await p.screenshot({ path: OUT + '/ci-critical-echec.png' }).catch(() => {});
+    fs.writeFileSync(OUT + '/ci-critical-echec.json', JSON.stringify(d, null, 1));
+    return JSON.stringify(d);
+  };
   for (let i = 0; i < 10; i++) {
     let g = await cur();
     for (let t = 0; t < 300 && g && g.uci.length !== 2 * i; t++) { await p.waitForTimeout(100); g = await cur(); }
+    if (!(g && g.uci.length === 2 * i)) console.log('état :', await diag(`coup ${i + 1}`));
     assert(g && g.uci.length === 2 * i, `coup ${i + 1} : à moi de jouer`);
     const c = new Chess(); for (const u of g.uci) c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
-    if (c.isGameOver()) break;
-    const ms = c.moves({ verbose: true }).filter((x) => !x.promotion && !x.captured);
-    const m = ms[i % ms.length] ?? c.moves({ verbose: true })[0];
+    const best = await p.evaluate((f) => window.__sfBest(f, 100), c.fen());
+    const legal = c.moves({ verbose: true });
+    const endsGame = (x) => { const t = new Chess(c.fen()); t.move(x); return t.isGameOver(); };
+    const m = [legal.find((x) => x.from + x.to + (x.promotion ?? '') === best), ...legal].find((x) => x && !endsGame(x));
+    assert(m, `coup ${i + 1} : un coup qui ne termine pas la partie (${c.fen()})`);
     await tapUci(m.from + m.to);
+    if (m.promotion) await p.getByRole('button', { name: /Dame/ }).tap();
   }
   {
     let g = await cur();
     for (let t = 0; t < 300 && g && g.uci.length < 20; t++) { await p.waitForTimeout(100); g = await cur(); }
+    if (!(!g || g.uci.length >= 20)) console.log('état :', await diag('réponse au 10e coup'));
     assert(!g || g.uci.length >= 20, '10 coups joués, Maia a répondu à chacun');
   }
 

@@ -50,8 +50,14 @@ soumises au propriétaire.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
+P2-12 — Parcours « 10 coups contre Maia » du contrôle `build` fiabilisé (Claude Code). Cause prouvée : le test jouait des
+coups faibles et Maia matait parfois avant le 10e coup (7 % des parties simulées). Le test joue désormais le meilleur coup
+de Stockfish et enregistre l'état réel en cas d'échec ([TESTS.md](../technical/TESTS.md)). PR « P2-12 : parcours contre
+Maia fiabilisé », soumise à validation.
+
 ## Blocages
-Aucun.
+L'exécution n°193 (fusion de la PR #53 sur `main`) a échoué sur ce parcours ; le site n'a donc pas été republié depuis la
+PR #52. La PR #53 ne touche pas `src/` : l'appli publiée est à jour. Le prochain contrôle vert sur `main` republiera.
 
 ## Prochaine étape
 Choix du propriétaire sur les maquettes P2-11. La mise de côté des cartes très en retard (M3, D-014) relève d’une
