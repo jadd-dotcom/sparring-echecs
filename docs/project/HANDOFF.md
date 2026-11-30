@@ -16,6 +16,21 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-14, comparaison des parcours Rapport et Chess.com
+- De : Codex
+- Pour : Claude Code
+- Sujet : deux conditions d’échec reproductibles sur `main`. Le test Chess.com a dépassé 60 s en attendant le bilan
+  d’import sur un essai sur trois de `main` et sur les trois essais de P2-14. Le test Rapport vérifie la présence d’un
+  commentaire parmi les dix coups les plus coûteux, alors qu’il
+  commente la première erreur de chaque partie. Une partie de contrôle sur les deux builds montre que le commentaire
+  peut figurer dans le PGN annoté quand l’assertion à `tests/report.cjs:143` échoue. Les six essais complets du Rapport
+  ont réussi.
+- Fichiers concernés : `tests/chesscom.cjs:55`, `src/chesscomImport.ts`, `tests/report.cjs:74–85` et `:143`,
+  `src/lib/report/buildReport.ts`. Les relevés des essais figurent dans le [rapport de validation](../design/p2-14/VALIDATION.md#complément-de-validation-de-la-pr-56).
+- Action attendue : en mission de fiabilisation, diagnostiquer le délai de l’import avec les fixtures existantes.
+  Pour le rapport, stabiliser la partie de test ou vérifier le commentaire à l’endroit où le rapport doit le restituer.
+  Les scripts et les fonctions d’application restent inchangés dans ce complément.
+
 ### 2026-11-30 — P2-14, intégration de la présentation Sobre
 - De : Codex
 - Pour : Claude Code

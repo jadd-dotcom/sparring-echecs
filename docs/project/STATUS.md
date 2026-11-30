@@ -49,7 +49,8 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 ## Mission en cours
 P2-14 — Habillage Sobre (Codex). Aujourd’hui reprend les panneaux de P2-11, « Ma progression » utilise
 `loadRapidSummary()` et le menu devient latéral en paysage. [Captures et vérifications](../design/p2-14/VALIDATION.md)
-soumises au propriétaire.
+soumises au propriétaire dans la PR #56, avec l’état à 490 Rapid dans les deux orientations et la comparaison des scripts
+Rapport et Chess.com sur `main` et sur la branche.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
