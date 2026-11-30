@@ -17,6 +17,13 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
+  // Diagnostic (P2-15) : requêtes en cours et erreurs de console, relevées en cas d'échec de l'import.
+  const inflight = new Map();
+  const consoleErrors = [];
+  p.on('request', (r) => inflight.set(r, { url: r.url(), at: Date.now() }));
+  p.on('requestfinished', (r) => inflight.delete(r));
+  p.on('requestfailed', (r) => inflight.delete(r));
+  p.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
   const calls = [];
   await ctx.route('https://api.chess.com/**', async (route) => {
     const u = route.request().url();
@@ -36,6 +43,8 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.getByRole('heading', { name: 'Sparring Échecs' }).waitFor();
   // Niveau Maia réglé à 1000 avant l'import : il ne doit pas bouger.
   await p.goto(URL + '#/settings');
+  // Le niveau enregistré s'affiche après le chargement du profil : saisir avant écraserait la saisie (course, P2-15).
+  await p.waitForFunction(() => document.querySelector('#rating')?.value !== '');
   await p.locator('#rating').fill('1000');
   await p.getByRole('button', { name: 'Enregistrer' }).first().tap();
   await p.getByText(/Niveau réglé à 1000/).waitFor();
@@ -51,8 +60,47 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   // Import réel (réponses enregistrées)
   calls.length = 0;
   await p.getByLabel('Mon pseudo Chess.com').fill('Lightning_Light');
+  const tImport = Date.now();
+  const staleMsgs = await p.getByTestId('cc-msg').allInnerTexts();   // message de l'étape précédente, encore affiché un instant
   await p.getByRole('button', { name: 'Importer mes parties' }).tap();
-  await p.getByTestId('cc-msg').filter({ hasText: /importées/ }).waitFor({ timeout: 60000 });
+  // L'import est un calcul long (suivi du répertoire de chaque partie avec chess.js : ≈ 20 s ici, plus de 60 s sur une
+  // machine 3 à 4 fois plus lente). On suit sa progression au lieu d'un délai fixe de 60 s (P2-15) : échec immédiat sur un
+  // message d'erreur, échec si plus rien n'avance pendant 60 s (blocage) ou au-delà de 10 minutes.
+  const importState = () => p.evaluate(async () => ({
+    ccGames: await window.__db.games.where('source').equals('chesscom').count(),
+    chesscomUser: (await window.__db.meta.get('chesscomUser'))?.value ?? null,
+    chesscomSync: (await window.__db.meta.get('chesscomSync'))?.value ?? null,
+  })).catch((x) => ({ error: String(x) }));
+  const importDiag = async (why) => {
+    // État réel au moment de l'échec : message, progression de l'import, base, requêtes en cours, erreurs, capture.
+    const d = {
+      why, elapsedMs: Date.now() - tImport, url: p.url(),
+      ccMsg: await p.getByTestId('cc-msg').allInnerTexts().catch(() => []),
+      busy: await p.locator('.chesscom .pulse').allInnerTexts().catch(() => []),
+      importButtonDisabled: await p.getByRole('button', { name: 'Importer mes parties' }).isDisabled().catch(() => null),
+      state: await importState(), apiCalls: calls.slice(), inflight: [...inflight.values()].map((r) => ({ url: r.url, ms: Date.now() - r.at })),
+      pageErrors: errors.slice(), consoleErrors: consoleErrors.slice(),
+    };
+    await p.screenshot({ path: OUT + '/cc-echec-import.png' }).catch(() => {});
+    fs.writeFileSync(OUT + '/cc-echec-import.json', JSON.stringify(d, null, 1));
+    console.log('état :', JSON.stringify(d));
+    return new Error(`ÉCHEC: import Chess.com : ${why} (état dans cc-echec-import.json)`);
+  };
+  {
+    let last = '', lastChange = Date.now();
+    for (;;) {
+      const msgs = await p.getByTestId('cc-msg').allInnerTexts().catch(() => []);
+      if (msgs.some((m) => /importées/.test(m))) break;
+      const bad = await p.locator('[data-testid="cc-msg"].bad-text').allInnerTexts().catch(() => []);
+      if (bad.some((m) => !staleMsgs.includes(m))) throw await importDiag('message d’erreur affiché');
+      const now = JSON.stringify([(await importState()).ccGames, await p.locator('.chesscom .pulse').allInnerTexts().catch(() => []), calls.length]);
+      if (now !== last) { last = now; lastChange = Date.now(); }
+      if (Date.now() - lastChange > 60000) throw await importDiag('aucune progression depuis 60 s');
+      if (Date.now() - tImport > 600000) throw await importDiag('import plus long que 10 minutes');
+      await p.waitForTimeout(500);
+    }
+  }
+  console.log(`   import terminé en ${((Date.now() - tImport) / 1000).toFixed(1)} s`);
   const msg = await p.getByTestId('cc-msg').innerText();
   const games = await ccGames();
   assert(games.length > 150 && games.length <= expected.length, `${games.length} parties importées sur ${expected.length} (« ${msg} »)`);

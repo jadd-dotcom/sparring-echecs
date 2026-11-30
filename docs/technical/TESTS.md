@@ -50,3 +50,49 @@ l'indicateur de trait affiché, le statut de la partie (en cours, ou terminée a
 la fenêtre du test (3,7 %), contre 21 sur 300 (7 %) sur `main`. L'écart n'est pas significatif (z ≈ 1,8). Le mécanisme ne
 dépend pas de l'affichage : c'est le tirage du coup de Maia qui décide, et l'échec ne dépend d'aucun délai (aucune attente
 n'expire).
+
+## Parcours d'import Chess.com, `tests/chesscom.cjs` (P2-15)
+
+Ce parcours ne fait pas partie du contrôle `build`. Il se lance à la main sur `vite preview`, avec des réponses de l'API
+enregistrées (`tests/fixtures/chesscom`).
+
+**Symptôme.** Échec intermittent « locator.waitFor: Timeout 60000ms exceeded » sur le message « … importées », vu par
+Codex : 1 échec sur 3 sur `main` et 3 sur 3 sur la branche de la PR #56, autour de 73 s.
+
+**Cause prouvée.** L'import est un calcul long, limité par le processeur, et le test lui laissait un délai fixe de 60 s.
+- Pour chacune des 168 parties, l'appli rejoue la partie sur l'index de chaque ouverture de la couleur, avec chess.js
+  (`repertoireInfoWith`, `src/openings.ts:259-269`).
+- Profil CPU d'un import : 18,7 s au total, dont environ 15 s dans chess.js (`_attacked`, `_moves`, `_pieceKey`…).
+- La durée suit la vitesse du processeur, au même rythme sur `main` et sur la PR #56 :
+
+  | Processeur | `main` | PR #56 |
+  |---|---|---|
+  | normal | 17,6 s | 19,6 s |
+  | 3 fois plus lent | 53,4 s | 50,6 s |
+  | 4 fois plus lent | 67,2 s | 68,1 s |
+
+  Sur une machine environ 3,4 fois plus lente ou chargée, le délai de 60 s est dépassé.
+- En 10 lancements alternés par build ici, l'import a duré en moyenne 19,6 s sur `main` (10 réussis sur 10) et 19,8 s
+  sur la PR #56 (9 réussis sur 10). L'échec n'était pas l'import : c'était une course sur le champ du niveau (voir plus bas).
+
+**Corrections.**
+- **Attente de l'import** : le test suit sa progression (parties enregistrées, texte de progression, requêtes) au lieu d'un
+  délai fixe. Il échoue aussitôt si l'appli affiche une nouvelle erreur, et il échoue aussi si rien n'avance pendant 60 s
+  ou au-delà de 10 minutes.
+  - Vérifié : avec un processeur 4 fois plus lent, l'import passe en 75 s sur les deux builds ;
+  - avec une requête bloquée, le test échoue en 65 s avec « aucune progression depuis 60 s ».
+- **Diagnostic en cas d'échec** : `cc-echec-import.json` et `cc-echec-import.png` contiennent le message, la progression,
+  les parties en base, le pseudo, les mois importés, les requêtes à l'API et celles encore en cours, ainsi que les erreurs
+  JavaScript et de console.
+- **Course sur le niveau** : le champ « Mon niveau » est rempli après le chargement du profil, comme dans
+  `tests/settings.cjs`. Avant, la valeur chargée pouvait écraser la saisie : « Niveau réglé à 1000 » n'apparaissait pas
+  (1 échec sur 20 lancements ici).
+
+## Rapport pour Claude, `tests/report.cjs` (P2-15)
+
+Le test cherchait la réponse « ce que je pensais » saisie uniquement dans la section « Mes coups les plus coûteux ». Or
+cette section ne montre la réponse que si le coup commenté fait partie de la sélection, ce qui dépend des parties jouées.
+Le test vérifie maintenant chaque réponse saisie, avec son libellé et son texte exacts, dans le PGN annoté de sa partie :
+`Je pensais : <réponse> — « <texte> »` (`src/lib/report/buildReport.ts:150`). Les 5 parties du rapport y sont toujours
+annotées. La vérification est plus stricte qu'avant : toutes les réponses saisies, et non une seule.
+
