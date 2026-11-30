@@ -113,7 +113,7 @@ export default function Settings() {
           ))}
         </div>
 
-        <p style={{ marginTop: 18 }}><b>Révision par jour</b> <span className="muted small">(d’abord les motifs de mon objectif, puis Lis la menace, puis le reste, les plus récemment dues d’abord ; 2 places pour de nouvelles positions de mon répertoire ; le reste attend les jours suivants)</span></p>
+        <p style={{ marginTop: 18 }}><b>Révision par jour</b> <span className="muted small">(d’abord les motifs de mon objectif, puis Lis la menace, puis le reste, les plus récemment dues d’abord ; 2 places pour de nouvelles positions de mon répertoire ; le reste attend les jours suivants ; une carte en retard de plus de 30 jours est mise de côté, sans être supprimée, et revient les jours où il reste de la place)</span></p>
         <div className="row" role="radiogroup" aria-label="Révision par jour">
           {REVISE_CAPS.map((n) => (
             <label key={n} className={`radio ${cap === n ? 'on' : ''}`}>

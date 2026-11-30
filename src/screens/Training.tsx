@@ -24,7 +24,7 @@ function NavCard({ icon: Icon, title, sub, onClick, testId }: { icon: typeof Cro
 }
 
 export default function Training() {
-  const [c, setC] = useState<{ today: number; waiting: number; threat: number; comment: number; traps: number; board: number; cards: number } | null>(null);
+  const [c, setC] = useState<{ today: number; waiting: number; threat: number; dormant: number; comment: number; traps: number; board: number; cards: number } | null>(null);
   useEffect(() => {
     (async () => {
       const [rc, games, tp, bp, n] = await Promise.all([reviewCounts(), db.games.toArray(), getTrapProgress(), getBoardProgress(), db.cards.count()]);
@@ -38,7 +38,7 @@ export default function Training() {
       <h2>Entraînement</h2>
       <div className="nav-cards">
         <NavCard icon={Layers} title="Révision" testId="nav-revise" onClick={() => go({ name: 'revise' })}
-          sub={`${c.today} carte${c.today > 1 ? 's' : ''} aujourd’hui${c.waiting ? ` · ${c.waiting} en attente (jours suivants)` : ''}`} />
+          sub={`${c.today} carte${c.today > 1 ? 's' : ''} aujourd’hui${c.waiting ? ` · ${c.waiting} en attente (jours suivants)` : ''}${c.dormant ? ` · ${c.dormant} mise${c.dormant > 1 ? 's' : ''} de côté` : ''}`} />
         <NavCard icon={TriangleAlert} title="Lis la menace" testId="nav-threat" onClick={() => go({ name: 'revise', only: 'threat' })}
           sub={c.threat ? `${c.threat} position${c.threat > 1 ? 's' : ''} aujourd’hui` : 'rien aujourd’hui'} />
         <NavCard icon={Swords} title="Pièges d’ouverture" onClick={() => go({ name: 'traps' })} sub={`${c.traps}/${TRAPS.length} maîtrisés`} />

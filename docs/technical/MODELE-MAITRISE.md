@@ -299,6 +299,22 @@ vient de réglages de file et de dosage qui ne coûtent presque rien.
 2. Les niveaux sont calculés et jamais écrits : rien à défaire.
 3. Mise de côté : un bouton ou une fonction « réactiver les cartes mises de côté » retire `dormantAt` ; un retour au code
    précédent les réactive de lui-même.
+
+   **Réalisé en P2-17 (D-019)**, avec ces points tranchés :
+   - seuil : retard de plus de 30 jours (`due < aujourd'hui − 30`) ; 30 jours exactement : la carte reste dans la file ;
+   - marquage à chaque calcul de la file du jour (`syncDormant`, `src/openings.ts`), une même heure pour tout le passage,
+     sans effet s'il n'y a rien à changer ;
+   - retour : les jours où la file compte moins de cartes que le plafond, après les 2 places réservées et les cartes échues,
+     **avant** les nouvelles positions au-delà des 2 réservées. Sinon, avec plus de 400 positions jamais présentées et jusqu'à
+     10 par jour, une carte mise de côté ne reviendrait presque jamais. Ordre : même rang (motifs de l'objectif, « Lis la
+     menace », le reste), puis la plus récemment mise de côté, puis la plus récemment due ;
+   - fin de la mise de côté : toute écriture qui change l'échéance d'une carte efface `dormantAt` (crochet Dexie,
+     `src/db.ts`), y compris « Passer » et l'examen raté ; une marque restée sur une carte révisée par une version
+     précédente est effacée au passage suivant ;
+   - « sans limite » : toutes les cartes, comme avant (les cartes mises de côté après les échues) ;
+   - le drill d'une ouverture reste sans plafond et inchangé ; les cartes des ouvertures archivées sont marquées comme les
+     autres mais restent hors de la file, comme avant ;
+   - **non réalisé** (hors périmètre de P2-17) : réactivation quand le motif réapparaît en partie, bouton « réactiver ».
 4. FSRS, s'il est adopté : `step` et `due` du moteur actuel restent écrits en parallèle pendant une période de transition
    (hypothèse : deux mois), pour pouvoir revenir sans perte.
 
@@ -336,7 +352,7 @@ Sans la concevoir ici, le modèle fournit à la séance :
 |---|---|---|---|---|---|
 | M1 | Fonctions pures : note de chaque tentative du jour (réussi seul, avec aide, raté, aide non mesurée), niveaux d'élément et de notion, indicateurs du § 6 ; tests | les indicateurs dans le « Rapport pour Claude » (`src/lib/report/buildReport.ts`) | moyen | faible (lecture seule) | non |
 | M2 | Ordre de la file : cartes devenues dues récemment d'abord, à rang de priorité égal (`src/lib/dailyPlan.ts:20-28`) | plus de réussites du premier coup (simulé : 29 % → 57 %) | petit | faible ; aucune donnée écrite | non |
-| M3 | Mise de côté des cartes en retard de plus de 30 jours (`dormantAt`), réactivation si le motif réapparaît en partie, compteur « mises de côté » | une pile « en attente » qui redevient raisonnable (simulé : 664 → 83 avec M2 et M4) | moyen | moyen (champ écrit) ; export avant | oui : affichage du compteur et du bouton de réactivation |
+| M3 | Mise de côté des cartes en retard de plus de 30 jours (`dormantAt`), réactivation si le motif réapparaît en partie, compteur « mises de côté » (mise de côté et compteur réalisés en P2-17, § 5.4) | une pile « en attente » qui redevient raisonnable (simulé : 664 → 83 avec M2 et M4) | moyen | moyen (champ écrit) ; export avant | oui : affichage du compteur et du bouton de réactivation |
 | M4 | Dosage des cartes d'erreur créées par partie, selon la décision n°1 (`src/analysis.ts:131-138`) | moins de cartes nouvelles, d'abord sur la sécurité des pièces | petit | faible | non |
 | M5 | Niveaux visibles : badge par élément et par notion dans les écrans existants | savoir ce qui est vu, réussi, retenu, ancré | moyen | faible | **oui** : présentation (Codex), calcul (M1) |
 | M6 | Preuves en partie : positions de répertoire jouées juste, pièges évités ou subis (`src/lib/traps.ts:96-112`), niveau « appliqué en partie » des notions | « appliqué en partie » pour les ouvertures et les pièges | moyen | faible (calcul sans moteur) | oui pour l'affichage |

@@ -70,10 +70,16 @@ P2-16 — Exactitude de deux chiffres affichés (Claude Code). L'évolution du c
 partie jouée entre 21 et 45 jours avant aujourd'hui, avec l'âge réel exposé (`days`, `from.date`). Le bilan de fin de
 révision compte toutes les cartes présentées : une carte passée après un essai raté compte « à retravailler », une carte
 passée sans essai apparaît à part. PR « P2-16 : exactitude du bilan et de l'évolution du classement », soumise à validation.
+La PR #58 a depuis été fusionnée dans `main` (`17e6241`).
+
+P2-17 — Mise de côté des cartes en retard de plus de 30 jours (Claude Code, D-019). Champ `dormantAt` sans nouvelle
+version du schéma ; les cartes mises de côté sortent de la file et du compteur « en attente », et reviennent les jours où
+la file est sous le plafond. Retour arrière vérifié avec le build de `main`. PR « P2-17 : mise de côté des cartes en
+retard », soumise à validation. À faire avant la fusion : exporter une sauvegarde depuis Réglages sur l'iPad.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Revue par le propriétaire de la PR P2-14 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) relève d’une
-mission distincte. Travail des PR #35 à #40 conservé (D-011).
+Revue par le propriétaire de la PR P2-14 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) est
+réalisée en P2-17 ; la réactivation par le motif et le bouton « réactiver » restent à faire. Travail des PR #35 à #40 conservé (D-011).

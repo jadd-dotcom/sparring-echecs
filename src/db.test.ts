@@ -77,6 +77,29 @@ describe('sauvegarde et restauration (IndexedDB simulée)', () => {
     expect((await db.meta.get('profile'))?.value).toEqual({ rating: 1000, gamesPlayed: 3, nextColor: 'b' });
   });
 
+  it('mise de côté (P2-17) : export puis import, cartes identiques, dormantAt compris', async () => {
+    await seed();
+    await db.cards.bulkPut([{ ...card(4, 'mistake'), due: '2026-09-01', step: 2, dormantAt: 1_795_000_000_000 }, { ...card(5, 'threat'), due: '2026-08-15', dormantAt: 1_795_000_000_001 }]);
+    const before = await db.cards.toArray();
+    const file = JSON.parse(JSON.stringify(await exportAll()));
+    expect(file.cards.filter((c: Card) => c.dormantAt).map((c: Card) => c.dormantAt)).toEqual([1_795_000_000_000, 1_795_000_000_001]);
+    await Promise.all(db.tables.map((t) => t.clear()));
+    await importAll(file);
+    expect(await db.cards.toArray()).toEqual(before);
+  });
+
+  it('sauvegarde d’avant P2-17 (format 3, sans dormantAt) : importée sans erreur, aucune carte mise de côté', async () => {
+    const old = {
+      app: 'sparring-echecs', version: 3, exportedAt: '2026-11-29T10:00:00Z', games: [game(1)],
+      cards: [card(1, 'mistake'), { ...card(2, 'threat'), due: '2026-08-01' }, { ...card(3, 'drill'), due: 'new' }], holes: [], mateRuns: [],
+    };
+    const r = await importAll(JSON.parse(JSON.stringify(old)));
+    expect(r).toMatchObject({ migratedFrom: 3, cards: 3 });
+    const cards = await db.cards.toArray();
+    expect(cards).toEqual(old.cards);
+    expect(cards.some((c) => 'dormantAt' in c)).toBe(false);
+  });
+
   it('fichier d’une version plus récente : refus, aucune donnée modifiée', async () => {
     await seed();
     const before = await snapshot();

@@ -126,6 +126,13 @@ export interface Card {
   ignored?: boolean;       // menace ignorée dans la partie (motif « Menace ignorée »)
   // --- cartes de piège d'ouverture maîtrisé (révision espacée : « Défends-toi » puis « Punis-le ») ---
   trapId?: string;
+  /**
+   * Mise de côté (P2-17, D-019) : heure (ms) où la carte, en retard de plus de 30 jours, est sortie de la file du jour.
+   * `due`, `step` et `attempts` restent tels quels. Effacé dès que l'échéance change (révision, « Passer »…). Champ
+   * facultatif et non indexé : pas de nouvelle version du schéma ; une version précédente de l'appli l'ignore et voit
+   * la carte comme échue.
+   */
+  dormantAt?: number;
 }
 
 /** Un exercice de mat élémentaire. */
@@ -218,7 +225,17 @@ class SparringDB extends Dexie {
       holes: '++id, openingId, [openingId+key]',
     }).upgrade((tx) => tx.table('cards').toCollection().modify((c: Card) => { c.kind ??= 'mistake'; }));
     this.version(3).stores({ mateRuns: '++id, level, date' });
+    // Une carte mise de côté dont l'échéance change (réussie, ratée, passée, remise à aujourd'hui) reprend le cycle
+    // normal : sa marque `dormantAt` est effacée dans la même écriture (P2-17 ; la valeur devient `undefined`, absente de
+    // l'export JSON).
+    this.cards.hook('updating', (mods: Partial<Card>, _key, card: Card) => wakeOnReschedule(mods, card));
   }
+}
+
+/** Modification à ajouter à une écriture de carte : effacer `dormantAt` si l'échéance change (sinon rien). */
+export function wakeOnReschedule(mods: Partial<Card>, card: Pick<Card, 'due' | 'dormantAt'>): Partial<Card> | undefined {
+  if (card.dormantAt === undefined || !('due' in mods) || mods.due === card.due || 'dormantAt' in mods) return undefined;
+  return { dormantAt: undefined };
 }
 
 export const db = new SparringDB();
