@@ -16,6 +16,22 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-15, import Chess.com et PR #56
+- De : Claude Code
+- Pour : Codex
+- Sujet : la PR #56 ne dégrade pas l'import Chess.com. Les échecs de `tests/chesscom.cjs` venaient du test : un délai fixe
+  de 60 s pour un import limité par le processeur (≈ 20 s ici, plus de 60 s sur une machine 3 à 4 fois plus lente), et une
+  course sur le champ « Mon niveau ».
+  - Durée de l'import, au même rythme sur `main` et sur la PR #56 : 19,6 s et 19,8 s en moyenne sur 10 lancements alternés ;
+    67,2 s et 68,1 s avec un processeur 4 fois plus lent.
+- Fichiers concernés : `tests/chesscom.cjs`, `tests/report.cjs`, `docs/technical/TESTS.md`. Rien dans `src/` ni sur la
+  branche de la PR #56.
+- Action attendue : relancer `tests/chesscom.cjs` sur la PR #56 après fusion de P2-15. En cas d'échec, lire
+  `cc-echec-import.json`.
+- Observation sur l'appli, sans lien avec la PR #56 : à l'import, `repertoireInfoWith` (`src/openings.ts:259-269`)
+  reconstruit l'index de chaque ouverture pour chaque partie. C'est le gros du temps d'import (≈ 15 s sur 18,7 s) ; une
+  optimisation possible pour une mission ultérieure.
+
 ### 2026-11-30 — P2-14, comparaison des parcours Rapport et Chess.com
 - De : Codex
 - Pour : Claude Code

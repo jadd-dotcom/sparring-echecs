@@ -26,6 +26,7 @@ const THOUGHTS = [
   const cur = () => p.evaluate(() => window.__db.meta.get('current').then((m) => m?.value ?? null));
   const PROMO = { q: /Dame/, r: /Tour/, b: /Fou/, n: /Cavalier/ };
   let thoughtIdx = 0;
+  const entered = [];   // « ce que je pensais » saisis : réponse en un toucher (libellé) et texte libre
 
   await p.goto(URL);
   for (let n = 0; n < 3; n++) {
@@ -75,11 +76,15 @@ const THOUGHTS = [
     if (errs.length) {
       await p.locator('.mv').nth(errs[0].ply).tap();
       // « Ce que je pensais » en un toucher (avant de voir le meilleur coup), puis le texte libre.
-      await p.getByTestId('thought-tags').getByRole('button').nth(thoughtIdx % 5).tap();
+      const tagBtn = p.getByTestId('thought-tags').getByRole('button').nth(thoughtIdx % 5);
+      const label = (await tagBtn.innerText()).trim();
+      await tagBtn.tap();
       await p.getByTestId('thought-tags').locator('button.on').waitFor();
       const box = p.getByPlaceholder(/Je voulais attaquer le roi/);
       await box.tap();
-      await box.fill(THOUGHTS[thoughtIdx++ % THOUGHTS.length]);
+      const text = THOUGHTS[thoughtIdx++ % THOUGHTS.length];
+      await box.fill(text);
+      entered.push({ label, text });
       await box.blur();
       await p.getByText('enregistré', { exact: true }).waitFor();
       if (n === 0) await p.screenshot({ path: OUT + '/r-1-pensee.png' });
@@ -140,7 +145,12 @@ const THOUGHTS = [
   for (const h of ['## 1. Résumé de la période', '### Par source', '### Par ouverture', '### Par phase', '### Motifs des erreurs et gaffes', '## 2. Mes coups les plus coûteux', '## 3. Mes parties', '## 4. Positions du paquet ratées']) assert(md.includes(h), 'section « ' + h + ' »');
   assert(/\| Chess.com \| 2 \|/.test(md) && /Resté dans mon répertoire jusqu’au coup 8 : \d+ \/ \d+ parties/.test(md), 'parties Chess.com et suivi du répertoire dans le rapport');
   assert(/\[Event "Chess.com — partie n°\d+"\]/.test(md), 'PGN annoté d’une partie Chess.com');
-  assert(/Ce que je pensais : J[^\n]*« /.test(md) || /Ce que je pensais : Je ne sais pas — « /.test(md), '« ce que je pensais » (réponse + texte) présent dans le rapport');
+  // Chaque « ce que je pensais » saisi (réponse + texte) figure dans le PGN annoté de sa partie : les 5 parties sont
+  // toutes annotées (voir plus bas). La section « Mes coups les plus coûteux » ne le montre que si le coup est parmi les
+  // plus coûteux, ce qui dépend des parties jouées : l'ancien test, qui ne cherchait que là, échouait par intermittence (P2-15).
+  const missing = entered.filter(({ label, text }) => !md.includes(`Je pensais : ${label} — « ${text} »`));
+  assert(entered.length >= 1 && missing.length === 0,
+    `« ce que je pensais » (réponse + texte) présent dans le rapport : ${entered.length - missing.length}/${entered.length}${missing.length ? ' ; absents : ' + JSON.stringify(missing) : ''}`);
   const tagged = await p.evaluate(() => window.__db.games.toArray().then((a) => a.reduce((n, g) => n + Object.keys(g.thoughtTags ?? {}).length, 0)));
   const tot = md.match(/\| \*\*Total\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \| \*\*(\d+)\*\* \|/);
   assert(md.includes('### Ce que je pensais (réponse en un toucher), par motif') && tot && tot.slice(1, 6).reduce((x, y) => x + +y, 0) <= tagged && tot.slice(1, 6).reduce((x, y) => x + +y, 0) >= 1,
