@@ -1,5 +1,5 @@
 // Onglet « Entraînement » : pièges, mats, échiquier, Lis la menace, révision (cartes du jour et en attente), erreurs
-// à commenter, toutes mes cartes. Des cartes plates : l'action principale est sur « Aujourd'hui ».
+// à commenter, toutes mes cartes.
 import { useEffect, useState } from 'react';
 import { db } from '../db';
 import { go } from '../router';
@@ -16,7 +16,7 @@ import { Crown, Flame, Grid3x3, Layers, MessageCircleQuestion, Swords, TriangleA
 function NavCard({ icon: Icon, title, sub, onClick, testId }: { icon: typeof Crown; title: string; sub: string; onClick: () => void; testId?: string }) {
   return (
     <button className="nav-card" onClick={onClick} data-testid={testId}>
-      <Icon aria-hidden className="ico" />
+      <span className="training-icon" aria-hidden><Icon /></span>
       <span className="nav-card-text"><b>{title}</b><span className="muted small">{sub}</span></span>
       <ChevronRight aria-hidden className="ico sm muted" />
     </button>
@@ -35,7 +35,7 @@ export default function Training() {
   if (!c) return null;
   return (
     <div className="training">
-      <h2>Entraînement</h2>
+      <h1 className="sobre-title">Entraînement</h1>
       <div className="nav-cards">
         <NavCard icon={Layers} title="Révision" testId="nav-revise" onClick={() => go({ name: 'revise' })}
           sub={`${c.today} carte${c.today > 1 ? 's' : ''} aujourd’hui${c.waiting ? ` · ${c.waiting} en attente (jours suivants)` : ''}${c.dormant ? ` · ${c.dormant} mise${c.dormant > 1 ? 's' : ''} de côté` : ''}`} />

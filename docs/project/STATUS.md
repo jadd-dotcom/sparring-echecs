@@ -34,6 +34,7 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P2-11 | Maquettes de présentation jeu vidéo (Codex) | PR #53. Le propriétaire a retenu la variante Sobre. |
 | P2-12 | Parcours critique « 10 coups contre Maia » (Claude Code) | PR #54 fusionnée et publiée. |
 | P2-13 | Contrat Rapid et paliers (Claude Code) | PR #55 fusionnée. `loadRapidSummary()` est disponible pour Aujourd’hui. |
+| P2-14 | Habillage Sobre d’Aujourd’hui et de la navigation (Codex) | PR #56 fusionnée et validée par le propriétaire sur son iPad. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -47,10 +48,9 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-14 — Habillage Sobre (Codex). Aujourd’hui reprend les panneaux de P2-11, « Ma progression » utilise
-`loadRapidSummary()` et le menu devient latéral en paysage. [Captures et vérifications](../design/p2-14/VALIDATION.md)
-soumises au propriétaire dans la PR #56, avec l’état à 490 Rapid dans les deux orientations et la comparaison des scripts
-Rapport et Chess.com sur `main` et sur la branche.
+P2-18 — Habillage Sobre (Codex). Les huit tuiles d’Entraînement adoptent les panneaux et les icônes de la séance.
+Aujourd’hui ajuste la hauteur des cartes en paysage, distingue le prochain palier Rapid des paliers atteints et nomme le
+« Niveau interne ». [Captures et vérifications](../design/p2-18/VALIDATION.md) soumises au propriétaire.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
@@ -76,10 +76,11 @@ P2-17 — Mise de côté des cartes en retard de plus de 30 jours (Claude Code, 
 version du schéma ; les cartes mises de côté sortent de la file et du compteur « en attente », et reviennent les jours où
 la file est sous le plafond. Retour arrière vérifié avec le build de `main`. PR « P2-17 : mise de côté des cartes en
 retard », soumise à validation. À faire avant la fusion : exporter une sauvegarde depuis Réglages sur l'iPad.
+La PR #59 a depuis été fusionnée dans `main` (`5d3b113`).
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Revue par le propriétaire de la PR P2-14 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) est
+Revue par le propriétaire de la PR P2-18 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) est
 réalisée en P2-17 ; la réactivation par le motif et le bouton « réactiver » restent à faire. Travail des PR #35 à #40 conservé (D-011).

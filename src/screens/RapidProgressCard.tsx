@@ -3,6 +3,7 @@ import { liveQuery } from 'dexie';
 import { RAPID_MILESTONES, type RapidSummary } from '../lib/rapidRating';
 import { loadRapidSummary } from '../rapidRatingService';
 import { go } from '../router';
+import { Check } from '../icons';
 
 const number = new Intl.NumberFormat('fr-FR');
 const signed = new Intl.NumberFormat('fr-FR', { signDisplay: 'exceptZero' });
@@ -17,7 +18,7 @@ function RapidMilestones({ reached = [], next = null }: { reached?: number[]; ne
           const achieved = reached.includes(value);
           return (
             <li key={value} className={achieved ? 'reached' : value === next ? 'up-next' : undefined}>
-              <span className="rapid-dot" aria-hidden />
+              <span className="rapid-dot" aria-hidden>{achieved && <Check />}</span>
               <span>
                 {number.format(value)}
                 {achieved && <span className="sr-only"> atteint</span>}

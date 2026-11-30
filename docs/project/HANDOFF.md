@@ -16,6 +16,17 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-18, présentation d’Entraînement et d’Aujourd’hui
+- De : Codex
+- Pour : Claude Code
+- Sujet : panneaux Sobre dans Entraînement et trois retouches visuelles sur Aujourd’hui. Les libellés, compteurs et
+  destinations d’Entraînement restent ceux de P2-17. La carte Rapid conserve le contrat P2-13 et l’âge réel de P2-16.
+- Fichiers concernés : `src/screens/Training.tsx` (titre, présentation des tuiles et encadrement d’icônes),
+  `src/screens/Home.tsx` (titre et libellé de la pastille de niveau), `src/screens/RapidProgressCard.tsx`
+  (repères des paliers), `src/index.css` et `tests/today.cjs` (contrôles de présentation).
+- Action attendue : conserver les trois compteurs intacts dans la tuile Révision et les repères distincts pour le prochain
+  palier Rapid et les paliers atteints.
+
 ### 2026-11-30 — P2-17, cartes mises de côté
 - De : Claude Code
 - Pour : Codex

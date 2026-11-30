@@ -26,7 +26,7 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.getByTestId('session').waitFor();
 
   // ---------- Aujourd'hui
-  assert((await p.getByTestId('level-chip').innerText()).trim() === '900 · Maia 950', 'chip niveau « 900 · Maia 950 »');
+  assert((await p.getByTestId('level-chip').innerText()).replace(/\s+/g, ' ').trim() === 'Niveau interne 900 · Maia 950', 'pastille « Niveau interne » avec les valeurs 900 · Maia 950');
   assert(await p.getByTestId('goal-card').count() === 1 && /Ne rien donner/.test(await p.getByTestId('goal-card').innerText()), 'carte Objectif compacte');
   const steps = await p.locator('.session-step').allInnerTexts();
   assert(steps.length === 5 && /Échauffement échiquier/.test(steps[0]) && /piège/.test(steps[1]) && /Lis la menace/.test(steps[2]) && /Révision/.test(steps[3]) && /partie contre Maia/.test(steps[4]), 'séance du jour en 5 étapes');
@@ -65,7 +65,12 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
 
   // ---------- Retour = écran parent : Entraînement › Pièges › un piège › exercice
   await p.getByTestId('tab-training').tap();
-  await p.getByRole('heading', { name: 'Entraînement' }).waitFor();
+  await p.getByRole('heading', { name: 'Entraînement', level: 1 }).waitFor();
+  const tiles = await p.locator('.training .nav-card').evaluateAll((buttons) => buttons.map((button) => {
+    const { width, height } = button.getBoundingClientRect();
+    return { width, height };
+  }));
+  assert(tiles.length === 8 && tiles.every(({ width, height }) => width >= 44 && height >= 44), 'Entraînement : huit tuiles, cibles d’au moins 44 × 44 px');
   assert(await p.getByTestId('back').count() === 0, 'racine d’onglet : pas de bouton retour');
   await p.getByRole('button', { name: /Pièges d’ouverture/ }).tap();
   await p.getByTestId('trap-berger-h5').tap();
@@ -196,6 +201,8 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
     && (await rapid.getByTestId('rapid-next').innerText()).includes('10 points avant 500')
     && await rapid.getByRole('progressbar').count() === 0,
   'sous 500 : dernier Rapid (Blitz ignoré), date de la partie, +20 sur 35 jours (âge réel) et 10 points restants sans barre');
+  assert((await rapid.locator('.up-next').innerText()).replace(/\s+/g, ' ').includes('500 prochain palier')
+    && await rapid.locator('.reached, .rapid-dot svg').count() === 0, 'à 490 : 500 est le prochain palier, aucune coche');
 
   const updateRating = (rating) => p.evaluate(({ id, rating }) => window.__db.games.update(id, { 'ext.me.rating': rating }), { id: latest.id, rating });
   await updateRating(650);
@@ -204,6 +211,15 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(await bar.getAttribute('value') === '0.5'
     && (await rapid.getByTestId('rapid-next').innerText()).includes('150 points avant 800'),
   'entre 500 et 800 : barre à 0,5 et 150 points restants');
+  assert((await rapid.locator('.reached').innerText()).replace(/\s+/g, ' ').includes('500 atteint')
+    && await rapid.locator('.reached .rapid-dot svg').count() === 1
+    && (await rapid.locator('.up-next').innerText()).replace(/\s+/g, ' ').includes('800 prochain palier')
+    && await rapid.locator('.up-next .rapid-dot svg').count() === 0, 'à 650 : 500 coché, 800 prochain palier');
+
+  await p.setViewportSize({ width: 1180, height: 820 });
+  const heights = await p.locator('.today-overview > .today-panel').evaluateAll((panels) => panels.map((panel) => panel.getBoundingClientRect().height));
+  assert(heights.length === 3 && heights[0] < heights[1] && heights[2] < heights[1], 'Aujourd’hui paysage : chaque carte garde sa hauteur de contenu');
+  await p.setViewportSize({ width: 390, height: 844 });
 
   await updateRating(1_810);
   await rapid.getByTestId('rapid-next').filter({ hasText: 'Tous les paliers sont atteints.' }).waitFor();
