@@ -1,6 +1,6 @@
 # État du chantier
 
-Mis à jour le 29/11/2026.
+Mis à jour le 30/11/2026.
 
 ## Phase en cours
 Phase 2B — Conception : en cours. Les phases 1 et 2A (réparations P2-01 à P2-06) sont closes. Les audits P1-01 et P1-03
@@ -31,6 +31,9 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | P2-07 | Modèle de maîtrise, conception (Claude Code) | `docs/technical/MODELE-MAITRISE.md` ; PR #49 ; décisions D-013 à D-017. |
 | P2-09 | Trois directions artistiques (Codex) | PR #51 fusionnée. Le propriétaire a choisi Ardoise avec les pièces Relief (D-018). |
 | P2-10 | Couleurs et typographie Ardoise (Codex) | PR #52 fusionnée. Le propriétaire a validé Ardoise, IBM Plex Sans et Relief sur son iPad. |
+| P2-11 | Maquettes de présentation jeu vidéo (Codex) | PR #53. Le propriétaire a retenu la variante Sobre. |
+| P2-12 | Parcours critique « 10 coups contre Maia » (Claude Code) | PR #54 fusionnée et publiée. |
+| P2-13 | Contrat Rapid et paliers (Claude Code) | PR #55 fusionnée. `loadRapidSummary()` est disponible pour Aujourd’hui. |
 
 ## Fusionné sans validation (sous revue)
 | PR | Objet |
@@ -44,21 +47,15 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
-P2-11 — Présentation jeu vidéo sur Ardoise (Codex). Deux variantes statiques pour Aujourd’hui, Entraînement et
-Partie, dans les deux orientations. [Maquettes, captures et sources de données](../design/p2-11/SYNTHESE.md)
+P2-14 — Habillage Sobre (Codex). Aujourd’hui reprend les panneaux de P2-11, « Ma progression » utilise
+`loadRapidSummary()` et le menu devient latéral en paysage. [Captures et vérifications](../design/p2-14/VALIDATION.md)
 soumises au propriétaire.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
-
-P2-12 — Parcours « 10 coups contre Maia » du contrôle `build` fiabilisé (Claude Code), fusionné dans `main` (PR #54) ;
-contrôle et publication de `main` (`5625568`) réussis.
-
-P2-13 — Classement Rapid et paliers, donnée pour l'écran Aujourd'hui (Claude Code) : `loadRapidSummary()`, contrat dans
-[CONTRACTS.md](../technical/CONTRACTS.md). Aucun affichage. PR « P2-13 : classement Rapid et paliers », soumise à validation.
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Choix du propriétaire sur les maquettes P2-11. La mise de côté des cartes très en retard (M3, D-014) relève d’une
+Revue par le propriétaire de la PR P2-14 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) relève d’une
 mission distincte. Travail des PR #35 à #40 conservé (D-011).

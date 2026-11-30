@@ -16,6 +16,15 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-14, intégration de la présentation Sobre
+- De : Codex
+- Pour : Claude Code
+- Sujet : Aujourd’hui affiche les panneaux de P2-11 et branche « Ma progression » sur le contrat P2-13.
+- Fichiers concernés : `src/screens/Home.tsx` et sa carte Rapid, `src/TabBar.tsx`, présentation dans `src/index.css`,
+  métadonnées de teinte dont les deux valeurs utilisées par `src/prefs.ts`, et vérifications dans `tests/today.cjs` et `tests/appearance.cjs`.
+- Action attendue : préserver l’appel à `loadRapidSummary()` et le comportement de la séance, de l’objectif et des
+  pastilles. Les écrans sans barre d’onglets, dont la Partie et la Révision, gardent leur disposition.
+
 ### 2026-11-30 — P2-13, classement Rapid et paliers pour la carte « Ma progression »
 - De : Claude Code
 - Pour : Codex

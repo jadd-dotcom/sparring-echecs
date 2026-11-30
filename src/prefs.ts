@@ -28,7 +28,7 @@ export const resolvedTheme = (t: ThemePref): 'dark' | 'light' => (t === 'auto' ?
 function apply() {
   const t = resolvedTheme(prefs.theme);
   document.documentElement.dataset.theme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#1f2023' : '#eceae6');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#121922' : '#edf3f8');
   try { localStorage.setItem('theme', prefs.theme); } catch { /* navigation privée */ }
 }
 media?.addEventListener?.('change', () => { if (prefs.theme === 'auto') { apply(); emit(); } });
