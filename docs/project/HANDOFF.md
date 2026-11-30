@@ -16,6 +16,22 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-11-30 — P2-17, cartes mises de côté
+- De : Claude Code
+- Pour : Codex
+- Sujet : les cartes en retard de plus de 30 jours sont mises de côté (D-019) et sortent du compteur « en attente ».
+  - `reviewCounts()` (`src/openings.ts`) renvoie aussi `dormant` : les cartes mises de côté qui ne reviennent pas
+    aujourd'hui (0 avec « sans limite »).
+  - Tuile Révision (`src/screens/Training.tsx`) : texte seul, mise en page inchangée. On lit maintenant « 15 cartes
+    aujourd’hui · 170 en attente (jours suivants) · 75 mises de côté » ; la dernière partie n'apparaît que s'il y en a.
+  - Réglages, « Révision par jour » (`src/screens/Settings.tsx`) : la parenthèse se termine par « une carte en retard de
+    plus de 30 jours est mise de côté, sans être supprimée, et revient les jours où il reste de la place ».
+- Fichiers concernés : `src/screens/Training.tsx`, `src/screens/Settings.tsx` (textes seulement).
+- Action attendue : aucune obligatoire. Si la tuile devient trop longue sur iPad, raccourcir à ta main (par exemple
+  « 75 de côté »). Non réalisé, à concevoir ensemble plus tard : un bouton « réactiver les cartes mises de côté » (M3).
+  Signalé : l'écran « Toutes mes cartes » (`src/screens/Cards.tsx`) compte encore les cartes mises de côté dans « N
+  positions à revoir aujourd’hui » (hors périmètre de P2-17).
+
 ### 2026-11-30 — P2-16, évolution du classement et bilan de révision
 - De : Claude Code
 - Pour : Codex

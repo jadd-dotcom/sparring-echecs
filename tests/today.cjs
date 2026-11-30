@@ -98,13 +98,31 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.screenshot({ path: OUT + '/today-2-coche.png' });
 
   // ---------- Révision plafonnée (15 par défaut, réglable) : le reste attend
-  await p.evaluate(() => window.__db.cards.filter((c) => c.kind === 'drill').modify({ due: '2000-01-01' }));
+  // Une carte sur deux en retard de 2 jours, les autres de plus de 30 jours : celles-ci sont mises de côté (P2-17).
+  await p.evaluate(() => {
+    const d = new Date(); d.setDate(d.getDate() - 2);
+    const recent = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return window.__db.cards.filter((c) => c.kind === 'drill').modify((c) => { c.due = c.id % 2 ? recent : '2000-01-01'; });
+  });
   await p.getByTestId('tab-training').tap();
-  const rv = await p.getByTestId('nav-revise').innerText();
-  assert(/15 cartes aujourd’hui · \d+ en attente/.test(rv), 'Entraînement : révision plafonnée à 15, compteur en attente (' + rv.replace(/\s+/g, ' ') + ')');
+  const rv = (await p.getByTestId('nav-revise').innerText()).replace(/\s+/g, ' ');
+  // Les ouvertures archivées restent hors de la file du jour (comme avant) : on ne compte que les autres.
+  const n = await p.evaluate(async () => {
+    const arch = new Set((await window.__db.openings.toArray()).filter((o) => o.archived).map((o) => o.id));
+    const drills = await window.__db.cards.filter((c) => c.kind === 'drill').toArray();
+    const live = drills.filter((c) => !arch.has(c.openingId));
+    return { all: drills.length, old: drills.filter((c) => c.due === '2000-01-01').length,
+      liveRecent: live.filter((c) => c.due !== '2000-01-01').length, liveOld: live.filter((c) => c.due === '2000-01-01').length,
+      dormant: drills.filter((c) => typeof c.dormantAt === 'number').length };
+  });
+  const m = rv.match(/15 cartes aujourd’hui · (\d+) en attente \(jours suivants\) · (\d+) mises? de côté/);
+  assert(m && +m[1] === n.liveRecent - 15 && +m[2] === n.liveOld, `Entraînement : révision plafonnée à 15, ${n.liveRecent - 15} en attente, ${n.liveOld} mises de côté (${rv})`);
+  assert(n.dormant === n.old && (await p.evaluate(() => window.__db.cards.filter((c) => c.kind === 'drill').count())) === n.all,
+    `cartes en retard de plus de 30 jours marquées dormantAt (${n.dormant}/${n.old}), aucune supprimée (${n.all} positions)`);
   await p.getByTestId('tab-today').tap();
   await p.getByRole('button', { name: 'Réglages' }).tap();
   await p.getByText('Sans limite').waitFor();
+  assert(await p.getByText(/en retard de plus de 30 jours est mise de côté, sans être supprimée/).count() === 1, 'Réglages : la règle de mise de côté est écrite sous « Révision par jour »');
   await p.locator('label.radio', { hasText: /^\s*10\s*$/ }).tap();
   await p.getByTestId('back').tap();
   await p.getByTestId('tab-training').tap();

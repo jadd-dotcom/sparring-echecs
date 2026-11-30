@@ -1,6 +1,6 @@
 # Tests automatiques
 
-Mis à jour le 29/11/2026 (P2-12).
+Mis à jour le 30/11/2026 (P2-17).
 
 ## Contrôle `build` (CI)
 
@@ -96,3 +96,15 @@ Le test vérifie maintenant chaque réponse saisie, avec son libellé et son tex
 `Je pensais : <réponse> — « <texte> »` (`src/lib/report/buildReport.ts:150`). Les 5 parties du rapport y sont toujours
 annotées. La vérification est plus stricte qu'avant : toutes les réponses saisies, et non une seule.
 
+## Mise de côté des cartes en retard (P2-17)
+
+- Unitaires : seuil (30 jours non, 31 oui), nouvelles positions jamais concernées, retour sous le plafond, aucun retour au
+  plafond, carte revenue puis réussie ou ratée, « sans limite » (`src/lib/dailyPlan.test.ts`, `src/reviewQueue.test.ts`).
+- Base au schéma actuel remplie de 827 cartes : même nombre après le marquage, aucun champ existant modifié, base relue
+  avec la déclaration d'avant P2-17 (`src/dbMigration.test.ts`).
+- Sauvegarde : export puis import, `dormantAt` compris ; sauvegarde d'avant P2-17 (`src/db.test.ts` et
+  `tests/settings.cjs`, par l'écran Réglages).
+- Tuile Révision et texte de Réglages : `tests/today.cjs`.
+- Retour arrière réel, vérifié une fois hors CI : nouvelle version, puis build de `main` sur la même origine et le même
+  profil de navigateur, puis de nouveau la nouvelle version. Le build de `main` relit les cartes à l'identique et les
+  affiche comme échues ; une carte qu'il révise reprend le cycle normal au retour.

@@ -158,5 +158,35 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   assert(NAME.test(dl2.suggestedFilename()) && (await backupAt(e.q)) !== 1000, 'erreur de partage (autre qu’une annulation) : repli sur le téléchargement');
   await e.c.close();
   assert(errors.length === 0, 'export : aucune erreur JS ' + errors.join(' | '));
+
+  // Export puis import par l'écran (P2-17) : cartes identiques, dormantAt compris ; sauvegarde d'avant P2-17 importée.
+  const importFile = async (q, text) => {
+    q.once('dialog', (d) => d.accept());
+    await Promise.all([q.waitForEvent('download'),   // sauvegarde de l'état actuel, avant l'import
+      q.locator('input[type="file"]').setInputFiles({ name: 'sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(text) })]);
+    await q.getByText(/^Importé : \d+ parties, \d+ cartes/).waitFor();
+  };
+  const base = { kind: 'mistake', gameId: 0, source: 'app', fen: 'f', myColor: 'w', playedUci: 'a', playedSan: 'a', bestUci: 'b', bestSan: 'b',
+    wpBefore: 50, drop: 30, severity: 'blunder', step: 2, createdAt: 1, attempts: [{ date: 1, uci: 'a', ok: false }] };
+  e = await exportCtx('ok');
+  await e.q.evaluate((c) => window.__db.cards.bulkAdd([{ ...c, due: '2026-08-01', dormantAt: 1795000000000 }, { ...c, fen: 'g', due: '2099-01-01' }]), base);
+  const cardsBefore = await e.q.evaluate(() => window.__db.cards.toArray());
+  await e.q.getByRole('button', { name: 'Exporter (JSON)' }).tap();
+  await e.q.getByText(/choisis « Enregistrer dans Fichiers »/).waitFor();
+  const exported = (await e.q.evaluate(() => window.__shared))[0].text;
+  await e.q.evaluate(() => window.__db.cards.clear());
+  await importFile(e.q, exported);
+  const cardsAfter = await e.q.evaluate(() => window.__db.cards.toArray());
+  assert(JSON.stringify(cardsAfter) === JSON.stringify(cardsBefore) && cardsAfter.filter((c) => c.dormantAt === 1795000000000).length === 1,
+    `export puis import : ${cardsAfter.length} cartes identiques, dormantAt compris`);
+  await e.c.close();
+  e = await exportCtx(null);
+  const oldFile = { app: 'sparring-echecs', version: 3, exportedAt: '2026-11-29T10:00:00Z', games: [], holes: [], mateRuns: [],
+    cards: [{ ...base, id: 1, due: '2026-08-01' }, { ...base, id: 2, fen: 'g', due: '2099-01-01' }] };
+  await importFile(e.q, JSON.stringify(oldFile));
+  const oldCards = await e.q.evaluate(() => window.__db.cards.toArray());
+  assert(JSON.stringify(oldCards) === JSON.stringify(oldFile.cards), 'sauvegarde d’avant P2-17 (sans dormantAt) : importée sans erreur, cartes identiques');
+  await e.c.close();
+  assert(errors.length === 0, 'import : aucune erreur JS ' + errors.join(' | '));
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,7 +1,8 @@
 // Plan du jour : plafond et priorités de la révision, étapes de la séance, piège du jour.
 import { describe, expect, it } from 'vitest';
-import { allowance, byRecentDue, FRESH_DUE, interleaveFresh, nextStep, pickTrap, prioritize, RESERVED_NEW_DRILL, reviewedToday, sessionSteps, splitToday, takeToday, THREAT_STEP_MAX, type SessionInput } from './dailyPlan';
-import { DUE_NEW } from '../db';
+import { allowance, byRecentDue, DORMANT_AFTER_DAYS, dormancyChanges, FRESH_DUE, interleaveFresh, isDormant, isLongOverdue, nextStep, pickTrap, prioritize, RESERVED_NEW_DRILL, reviewedToday, sessionSteps, splitToday, takeToday, THREAT_STEP_MAX, type SessionInput } from './dailyPlan';
+import { addDays } from './srs';
+import { DUE_NEW, type CardKind } from '../db';
 
 const card = (id: number, kind: string, due: string, motif?: string) => ({ id, kind, due, createdAt: id, motif, attempts: [] as { date: number; uci: string; ok: boolean }[] });
 
@@ -126,5 +127,65 @@ describe('nouvelles positions : à tour de rôle entre les ouvertures', () => {
     expect(interleaveFresh(fresh, { london: 10, g6: 3, english: 3 }).map((c) => c.id)).toEqual(['english1', 'g64', 'london1', 'g65', 'london2', 'london3']);
     expect(interleaveFresh(fresh, {}).map((c) => c.id).slice(0, 3)).toEqual(['english1', 'g64', 'london1']);
     expect(interleaveFresh([], {})).toEqual([]);
+  });
+});
+
+describe('mise de côté des cartes en retard de plus de 30 jours (P2-17)', () => {
+  const T = '2026-11-30';
+  const c = (id: number, late: number | 'new', extra: { kind?: CardKind; dormantAt?: number } = {}) =>
+    ({ id, kind: 'mistake' as CardKind, due: late === 'new' ? FRESH_DUE : addDays(T, -late), createdAt: id, attempts: [], ...extra });
+  const ids = (xs: { id: number }[]) => xs.map((x) => x.id);
+  const isNew = (x: { due: string }) => x.due === FRESH_DUE;
+
+  it('30 jours de retard exactement : non ; 31 jours : oui ; nouvelle position jamais présentée : jamais', () => {
+    expect(DORMANT_AFTER_DAYS).toBe(30);
+    expect(isLongOverdue(c(1, 30), T)).toBe(false);
+    expect(isLongOverdue(c(2, 31), T)).toBe(true);
+    expect(isLongOverdue(c(3, 400), T)).toBe(true);
+    expect(isLongOverdue(c(4, 'new'), T)).toBe(false);
+    expect(isLongOverdue(c(5, -3), T)).toBe(false);   // pas encore due
+  });
+  it('mises à jour : marquer les cartes à plus de 30 jours, réactiver celles qui ne le sont plus, ne rien toucher d’autre', () => {
+    const cs = [c(1, 30), c(2, 31), c(3, 'new'), c(4, 45, { dormantAt: 5 }), c(5, -1, { dormantAt: 5 }), c(6, 2, { dormantAt: 5 })];
+    const { mark, wake } = dormancyChanges(cs, T);
+    expect(ids(mark)).toEqual([2]);
+    expect(ids(wake)).toEqual([5, 6]);
+    expect(isDormant(cs[3])).toBe(true);
+    expect(isDormant(cs[0])).toBe(false);
+  });
+  it('ordre : cartes échues, puis mises de côté (même rang, puis les plus récemment mises de côté), puis nouvelles positions', () => {
+    const cs = [c(1, 'new', { kind: 'drill' }), c(2, 40, { dormantAt: 100 }), c(3, 50, { kind: 'threat', dormantAt: 100 }), c(4, 5),
+      c(5, 60, { dormantAt: 200 }), c(6, 35, { dormantAt: 100 }), c(7, 3, { kind: 'threat' })];
+    expect(ids(prioritize(cs as never[], () => undefined, []))).toEqual([7, 4, 3, 5, 6, 2, 1]);
+  });
+  const due = (n: number) => Array.from({ length: n }, (_, i) => c(i + 1, i));
+  const dormant = (n: number) => Array.from({ length: n }, (_, i) => c(50 + i, 40 + i, { dormantAt: 1000 - i }));
+  const fresh = (n: number) => Array.from({ length: n }, (_, i) => c(100 + i, 'new', { kind: 'drill' }));
+  it('file sous le plafond : les places libres vont aux cartes mises de côté, après les 2 places réservées et les cartes échues', () => {
+    const t = takeToday([...due(5), ...dormant(20), ...fresh(10)], 15, 2, isNew, isDormant);
+    expect(ids(t)).toEqual([1, 2, 3, 4, 5, ...ids(dormant(8)), 100, 101]);
+    const s = splitToday([...due(5), ...dormant(20), ...fresh(10)], 15, 0, 2);
+    expect([s.revise.length, s.waiting, s.dormant]).toEqual([15, 8, 12]);   // en attente : les 8 nouvelles positions restantes
+  });
+  it('file au plafond : aucune carte mise de côté ne revient, et elles ne comptent pas « en attente »', () => {
+    const s = splitToday([...due(30), ...dormant(20), ...fresh(10)], 15, 0, 2);
+    expect(s.revise.filter((x) => isDormant(x))).toEqual([]);
+    expect([s.revise.length, s.waiting, s.dormant]).toEqual([15, 25, 20]);
+  });
+  it('les 2 places réservées restent prioritaires, même avec une seule place', () => {
+    expect(ids(takeToday([...dormant(5), ...fresh(3)], 1, 2, isNew, isDormant))).toEqual([100]);
+    expect(ids(takeToday([...dormant(5), ...fresh(3)], 3, 2, isNew, isDormant))).toEqual([50, 100, 101]);
+  });
+  it('sans limite : toutes les cartes, mises de côté comprises (après les échues), rien en attente ni de côté', () => {
+    const all = prioritize([...fresh(2), ...dormant(3), ...due(4)] as never[], () => undefined, []) as ReturnType<typeof c>[];
+    const s = splitToday(all, Infinity, 0, 2);
+    expect(ids(s.revise)).toEqual([1, 2, 3, 4, 50, 51, 52, 100, 101]);
+    expect([s.waiting, s.dormant]).toEqual([0, 0]);
+  });
+  it('« Lis la menace » prend aussi ses positions parmi les cartes mises de côté qui reviennent', () => {
+    const thr = Array.from({ length: 3 }, (_, i) => c(200 + i, 40, { kind: 'threat', dormantAt: 1 }));
+    const s = splitToday([...due(2), ...thr], 15, 0, 0);
+    expect(ids(s.threat)).toEqual([200, 201, 202]);
+    expect(ids(s.revise)).toEqual([1, 2]);
   });
 });

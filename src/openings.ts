@@ -9,7 +9,7 @@ import {
 import { stockfish } from './engines/stockfish';
 import { evalToCp, type Eval } from './lib/winpct';
 import { addDays, dayKey, INTERVALS } from './lib/srs';
-import { allowance, byRecentDue, DEFAULT_REVISE_CAP, interleaveFresh, prioritize, RESERVED_NEW_DRILL, reviewedToday, splitToday } from './lib/dailyPlan';
+import { allowance, byRecentDue, DEFAULT_REVISE_CAP, dormancyChanges, interleaveFresh, prioritize, RESERVED_NEW_DRILL, reviewedToday, splitToday } from './lib/dailyPlan';
 import { GOALS, type GoalState } from './lib/goals';
 
 export const MAX_LOSS_CP = 50;         // 0,5 pion
@@ -216,10 +216,26 @@ export async function reviseAllowanceLeft(): Promise<number> {
 }
 
 /**
+ * Mise de côté (P2-17, D-019) : les cartes en retard de plus de 30 jours reçoivent `dormantAt` (une même heure pour tout
+ * le passage) ; celles qui ne le sont plus le perdent. Aucun autre champ n'est écrit, aucune carte n'est supprimée. Sans
+ * effet si rien n'a changé depuis le dernier passage. Renvoie le nombre de cartes marquées et réactivées.
+ */
+export async function syncDormant(today = dayKey(), now = Date.now()): Promise<{ marked: number; woken: number }> {
+  return db.transaction('rw', db.cards, async () => {
+    const { mark, wake } = dormancyChanges(await db.cards.toArray(), today);
+    const marked = mark.length ? await db.cards.where('id').anyOf(mark.map((c) => c.id!)).modify({ dormantAt: now }) : 0;
+    const woken = wake.length ? await db.cards.where('id').anyOf(wake.map((c) => c.id!)).modify((c) => { delete c.dormantAt; }) : 0;
+    return { marked, woken };
+  });
+}
+
+/**
  * Les cartes du jour réparties entre l'étape « Lis la menace » (au plus 5) et la Révision (les autres). Sous le plafond,
- * 2 places par jour vont à de nouvelles positions de répertoire (moins celles déjà présentées aujourd'hui).
+ * 2 places par jour vont à de nouvelles positions de répertoire (moins celles déjà présentées aujourd'hui), puis les
+ * cartes échues, puis les cartes mises de côté s'il reste de la place.
  */
 async function todaySplit() {
+  await syncDormant();
   const [all, cards, intro] = await Promise.all([prioritized(), db.cards.toArray(), introducedToday()]);
   const left = allowance(await getReviseCap(), reviewedToday(cards));
   return splitToday(all, left, reviewedToday(cards.filter((c) => c.kind === 'threat')), Math.max(0, RESERVED_NEW_DRILL - intro), (c) => c.due === DUE_NEW);
@@ -238,10 +254,13 @@ export async function reviewQueue(openingId?: string, opts: { only?: 'threat' } 
   return opts.only === 'threat' ? split.threat : split.revise;
 }
 
-/** Révision (sans les « Lis la menace » du jour), « Lis la menace » (au plus 5), et cartes des jours suivants. */
-export async function reviewCounts(): Promise<{ today: number; waiting: number; threat: number }> {
+/**
+ * Révision (sans les « Lis la menace » du jour), « Lis la menace » (au plus 5), cartes des jours suivants (« en
+ * attente ») et cartes mises de côté qui ne reviennent pas aujourd'hui.
+ */
+export async function reviewCounts(): Promise<{ today: number; waiting: number; threat: number; dormant: number }> {
   const split = await todaySplit();
-  return { today: split.revise.length, waiting: split.waiting, threat: split.threat.length };
+  return { today: split.revise.length, waiting: split.waiting, threat: split.threat.length, dormant: split.dormant };
 }
 
 // ---------------------------------------------------------------- suivi du répertoire (toutes les parties)
