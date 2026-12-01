@@ -1,5 +1,6 @@
-// File de révision réelle (IndexedDB simulée) : plafond, ordre « plus récemment dues d'abord », 2 places pour de nouvelles
-// positions de répertoire, drill d'une ouverture, plafond « sans limite » (P2-08).
+// File de révision réelle (IndexedDB simulée) : plafond, 1 gaffe nouvelle et 1 position nouvelle garanties, 3 nouvelles au
+// plus par jour (P2-19, D-020), ordre « plus récemment dues d'abord » (P2-08), mise de côté (P2-17), drill d'une
+// ouverture, plafond « sans limite ».
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db, DUE_NEW, type Card } from './db';
@@ -8,58 +9,100 @@ import { addDays, dayKey, schedule } from './lib/srs';
 
 const today = dayKey();
 let n = 0;
+/** Tentative ancienne (1970) : la carte a déjà été tentée, sans compter dans les cartes revues aujourd'hui. */
+const OLD_TRY = [{ date: 1, uci: 'a', ok: false }];
+/** Révision : carte d'erreur déjà tentée, échue depuis `daysLate` jours. */
 const mistake = (daysLate: number): Card => ({
   kind: 'mistake', gameId: 0, source: 'app', fen: `f${++n}`, myColor: 'w', playedUci: 'a', playedSan: 'a', bestUci: 'b', bestSan: 'b',
-  wpBefore: 50, drop: 30, severity: 'blunder', step: 1, due: addDays(today, -daysLate), createdAt: n, attempts: [],
+  wpBefore: 50, drop: 30, severity: 'blunder', step: 1, due: addDays(today, -daysLate), createdAt: n, attempts: OLD_TRY,
 });
+/** Gaffe nouvelle : carte d'erreur jamais tentée (créée après une partie, échue depuis `daysLate` jours). */
+const fresh = (daysLate = 0, extra: Partial<Card> = {}): Card => ({ ...mistake(daysLate), step: 0, attempts: [], ...extra });
 const drill = (openingId: string, order: number, due = DUE_NEW): Card => ({
   kind: 'drill', gameId: 0, source: 'app', fen: `d${++n}`, myColor: 'w', playedUci: '', playedSan: '', bestUci: 'e2e4', bestSan: 'e4',
   wpBefore: 0, drop: 0, severity: 'ok', step: 0, due, createdAt: n, attempts: [], openingId, key: `${openingId}-${order}`, order,
 });
 const isNew = (c: Card) => c.due === DUE_NEW;
+const isFreshB = (c: Card) => c.kind === 'mistake' && c.attempts.length === 0;
 
 beforeEach(async () => {
-  await Promise.all([db.cards.clear(), db.meta.clear(), db.openings.clear()]);
+  await Promise.all([db.cards.clear(), db.meta.clear(), db.openings.clear(), db.games.clear()]);
   await db.meta.put({ key: 'reviseCap', value: 15 });
 });
 
-describe('file de révision', () => {
-  it('pile de 30 cartes échues et nouvelles positions : 13 cartes échues (les plus récemment dues) + 2 nouvelles positions', async () => {
-    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), drill('london', 1), drill('london', 2), drill('g6', 1)]);
+describe('file de révision (P2-19, D-020)', () => {
+  it('30 révisions, 20 gaffes nouvelles, 3 positions nouvelles : 13 révisions (les plus récemment dues), 1 gaffe, 1 position', async () => {
+    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), ...Array.from({ length: 20 }, () => fresh(1)),
+      drill('london', 1), drill('london', 2), drill('g6', 1)]);
     const q = await reviewQueue();
     expect(q).toHaveLength(15);
-    expect(q.filter(isNew)).toHaveLength(2);
-    expect(q.filter((c) => !isNew(c)).map((c) => c.due)).toEqual(Array.from({ length: 13 }, (_, i) => addDays(today, -i)));
-    // à tour de rôle entre les ouvertures : une position de chacune
-    expect(q.filter(isNew).map((c) => c.openingId).sort()).toEqual(['g6', 'london']);
-    expect(await reviewCounts()).toMatchObject({ today: 15, waiting: 33 - 15 });
+    expect(q.filter((c) => !isNew(c) && !isFreshB(c)).map((c) => c.due)).toEqual(Array.from({ length: 13 }, (_, i) => addDays(today, -i)));
+    expect([q.filter(isFreshB).length, q.filter(isNew).length]).toEqual([1, 1]);
+    expect(await reviewCounts()).toMatchObject({ today: 15, waiting: 17, reserve: 19 + 2, dormant: 0 });
   });
-  it('déjà 2 nouvelles positions présentées aujourd’hui : plus de place réservée', async () => {
-    await db.meta.put({ key: 'drillIntroduced', value: { day: today, count: 2 } });
-    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), drill('london', 1)]);
-    expect((await reviewQueue()).filter(isNew)).toHaveLength(0);
+  it('aucune révision : 3 nouvelles seulement, 2 gaffes et 1 position ; le reste en réserve', async () => {
+    await db.cards.bulkAdd([...Array.from({ length: 20 }, () => fresh(1)), drill('london', 1), drill('london', 2)]);
+    const q = await reviewQueue();
+    expect([q.length, q.filter(isFreshB).length, q.filter(isNew).length]).toEqual([3, 2, 1]);
+    expect(await reviewCounts()).toMatchObject({ today: 3, waiting: 0, reserve: 19 });
   });
-  it('une seule nouvelle position disponible ; aucune : toutes les places aux cartes échues', async () => {
-    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), drill('london', 1)]);
+  it('aucune gaffe nouvelle, aucune position nouvelle : toutes les places aux révisions', async () => {
+    await db.cards.bulkAdd(Array.from({ length: 30 }, (_, i) => mistake(i)));
+    expect(await reviewQueue()).toHaveLength(15);
+    expect(await reviewCounts()).toMatchObject({ waiting: 15, reserve: 0 });
+  });
+  it('gaffes nouvelles : gaffes avant erreurs, motif de sécurité d’abord (analyse de la partie), puis partie la plus récente', async () => {
+    const mk = (gameId: number, severity: Card['severity'], playedUci: string) => fresh(1, { gameId, severity, playedUci });
+    await db.games.bulkPut([
+      { id: 1, source: 'chesscom', date: 1000, myColor: 'w', startFen: 'startpos', uci: [], san: [], result: '1-0', score: 1, termination: '',
+        analysis: [{ ply: 3, uci: 'p1', san: '', bestUci: 'b', wpBefore: 50, drop: 30, severity: 'blunder', detail: { motif: 'piece-en-prise' } } as never] },
+      { id: 2, source: 'chesscom', date: 3000, myColor: 'w', startFen: 'startpos', uci: [], san: [], result: '1-0', score: 1, termination: '' },
+      { id: 3, source: 'chesscom', date: 5000, myColor: 'w', startFen: 'startpos', uci: [], san: [], result: '1-0', score: 1, termination: '' },
+    ]);
+    const ids = await db.cards.bulkAdd([mk(3, 'mistake', 'e1'), mk(2, 'blunder', 'r2'), mk(1, 'blunder', 'p1'), mk(3, 'blunder', 'r3')], { allKeys: true });
+    const q = await reviewQueue();
+    expect(q.map((c) => c.id)).toEqual([ids[2], ids[3]]);   // pièce en prise (partie ancienne), puis la partie la plus récente
+  });
+  it('3 nouvelles déjà présentées aujourd’hui (2 gaffes, 1 position) : plus aucune nouvelle', async () => {
+    const now = [{ date: Date.now(), uci: 'a', ok: false }];
+    await db.meta.put({ key: 'drillIntroduced', value: { day: today, count: 1 } });
+    await db.cards.bulkAdd([fresh(-1, { attempts: now }), fresh(-1, { attempts: now }), ...Array.from({ length: 5 }, (_, i) => mistake(i)),
+      ...Array.from({ length: 5 }, () => fresh(1)), drill('london', 1)]);
+    const q = await reviewQueue();
+    expect(q).toHaveLength(5);
+    expect(q.some((c) => isFreshB(c) || isNew(c))).toBe(false);
+  });
+  it('gaffe nouvelle tentée puis ratée : elle devient une révision (sa première tentative date d’hier)', async () => {
+    const id = await db.cards.add(fresh(1));
     let q = await reviewQueue();
-    expect([q.length, q.filter(isNew).length]).toEqual([15, 1]);
-    await db.cards.filter(isNew).delete();
+    expect(q.map((c) => c.id)).toEqual([id]);
+    const card = (await db.cards.get(id))!;
+    await db.cards.update(id, { ...schedule(card, false, addDays(today, -1)), attempts: [{ date: Date.now() - 86_400_000, uci: 'x', ok: false }] });
+    expect((await db.cards.get(id))!.due).toBe(today);
+    await db.cards.bulkAdd(Array.from({ length: 30 }, (_, i) => mistake(i + 1)));
     q = await reviewQueue();
-    expect([q.length, q.filter(isNew).length]).toEqual([15, 0]);
+    expect(q[0].id).toBe(id);   // révision la plus récemment due
+    expect(await reviewCounts()).toMatchObject({ reserve: 0 });
   });
-  it('plafond atteint (15 cartes déjà revues aujourd’hui) : rien de plus ; file vide : rien', async () => {
+  it('gaffe jamais tentée vieille de 40 jours : jamais mise de côté, elle reste une nouvelle', async () => {
+    const id = await db.cards.add(fresh(40));
+    expect(await syncDormant()).toEqual({ marked: 0, woken: 0 });
+    expect((await reviewQueue()).map((c) => c.id)).toEqual([id]);
+    expect((await db.cards.get(id))!.dormantAt).toBeUndefined();
+  });
+  it('plafond atteint (15 cartes déjà revues aujourd’hui) : rien de plus, pas même les garanties ; file vide : rien', async () => {
     expect(await reviewQueue()).toEqual([]);
     const done = Array.from({ length: 15 }, () => ({ ...mistake(-3), attempts: [{ date: Date.now(), uci: 'b', ok: true }] }));
-    await db.cards.bulkAdd([...done, ...Array.from({ length: 5 }, (_, i) => mistake(i)), drill('london', 1)]);
+    await db.cards.bulkAdd([...done, ...Array.from({ length: 5 }, (_, i) => mistake(i)), fresh(1), drill('london', 1)]);
     expect(await reviewQueue()).toEqual([]);
   });
-  it('sans limite : toutes les cartes échues, puis les nouvelles positions du jour (comme avant)', async () => {
+  it('sans limite : comme avant, toutes les cartes échues (gaffes jamais tentées comprises), puis les nouvelles positions du jour', async () => {
     await db.meta.put({ key: 'reviseCap', value: 0 });
-    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), drill('london', 1), drill('london', 2)]);
+    await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), ...Array.from({ length: 4 }, () => fresh(1)), fresh(-1), drill('london', 1), drill('london', 2)]);
     const q = await reviewQueue();
-    expect(q).toHaveLength(32);
+    expect(q).toHaveLength(36);
     expect(q.slice(-2).every(isNew)).toBe(true);
-    expect((await reviewCounts()).waiting).toBe(0);
+    expect(await reviewCounts()).toMatchObject({ waiting: 0, dormant: 0, reserve: 1 });   // la gaffe créée aujourd'hui (due demain)
   });
   it('drill d’une ouverture : sans plafond, les plus récemment dues d’abord, puis les nouvelles dans l’ordre d’apprentissage', async () => {
     await db.cards.bulkAdd([drill('london', 3, addDays(today, -9)), drill('london', 4, addDays(today, -1)), drill('london', 2), drill('london', 1),
@@ -69,7 +112,7 @@ describe('file de révision', () => {
   });
 });
 
-describe('mise de côté des cartes en retard de plus de 30 jours (P2-17)', () => {
+describe('mise de côté des cartes déjà tentées en retard de plus de 30 jours (P2-17)', () => {
   const strip = (c: Card) => { const rest = { ...c }; delete rest.dormantAt; return rest; };
   it('30 jours de retard : reste dans la file ; 31 jours : mise de côté, sans rien changer d’autre ; nouvelle position : jamais', async () => {
     const [a, b, c] = await db.cards.bulkAdd([mistake(30), mistake(31), drill('london', 1)], { allKeys: true });
@@ -89,10 +132,10 @@ describe('mise de côté des cartes en retard de plus de 30 jours (P2-17)', () =
     await db.cards.filter((x) => x.due === addDays(today, -59)).modify({ dormantAt: 2 });   // mise de côté plus récemment
     const q = await reviewQueue();
     expect(q).toHaveLength(15);
-    expect(q.filter(isNew)).toHaveLength(2);
+    expect(q.filter(isNew)).toHaveLength(1);   // 1 position nouvelle par jour (D-020)
     expect(q.slice(0, 5).map((x) => x.due)).toEqual(Array.from({ length: 5 }, (_, i) => addDays(today, -i)));
-    expect(q.slice(5, 13).map((x) => x.due)).toEqual([59, 40, 41, 42, 43, 44, 45, 46].map((d) => addDays(today, -d)));
-    expect(await reviewCounts()).toMatchObject({ today: 15, waiting: 0, dormant: 12 });
+    expect(q.slice(5, 14).map((x) => x.due)).toEqual([59, 40, 41, 42, 43, 44, 45, 46, 47].map((d) => addDays(today, -d)));
+    expect(await reviewCounts()).toMatchObject({ today: 15, waiting: 0, dormant: 11, reserve: 1 });
   });
   it('file au plafond : aucune carte mise de côté ne revient ; elles sortent du compteur « en attente »', async () => {
     await db.cards.bulkAdd([...Array.from({ length: 30 }, (_, i) => mistake(i)), ...Array.from({ length: 50 }, (_, i) => mistake(31 + i))]);
@@ -136,5 +179,32 @@ describe('mise de côté des cartes en retard de plus de 30 jours (P2-17)', () =
     const q = await reviewQueue();
     expect(q.map((x) => x.due)).toEqual([addDays(today, -2), addDays(today, -35), addDays(today, -45), DUE_NEW]);
     expect(await reviewCounts()).toMatchObject({ today: 4, waiting: 0, dormant: 0 });
+  });
+});
+
+// Base proche de l'export du propriétaire du 01/12/2026 (chiffres du directeur de projet) : 838 cartes, 376 positions de
+// répertoire actives (296 nouvelles, 80 avec une échéance dont 59 sans tentative), 194 cartes de gaffe dont 166 jamais
+// tentées, retard maximal 6 jours, aucune carte mise de côté. Le premier calcul de la file n'écrit rien.
+describe('premier calcul de la file sur une base comme celle du propriétaire (P2-19)', () => {
+  it('838 cartes : nombre et champs identiques avant et après ; 1 gaffe et 1 position nouvelles, 13 révisions', async () => {
+    const late = (i: number) => i % 7;   // 0 à 6 jours de retard
+    const cards: Card[] = [
+      ...Array.from({ length: 296 }, (_, i) => drill(i % 2 ? 'london' : 'g6', i)),
+      ...Array.from({ length: 59 }, (_, i) => drill('london', 1000 + i, addDays(today, i < 40 ? -late(i) : 1 + (i % 9)))),   // apprises en leçon
+      ...Array.from({ length: 21 }, (_, i) => ({ ...drill('g6', 2000 + i, addDays(today, i < 10 ? -late(i) : 2 + i)), attempts: OLD_TRY })),
+      ...Array.from({ length: 166 }, (_, i) => fresh(late(i), { severity: i < 100 ? 'blunder' : 'mistake' })),
+      ...Array.from({ length: 28 }, (_, i) => ({ ...mistake(late(i)), due: addDays(today, i < 20 ? -late(i) : 3) })),
+      ...Array.from({ length: 268 }, (_, i) => ({ ...drill('archived', 3000 + i, addDays(today, 5 + (i % 20))), attempts: OLD_TRY })),
+    ];
+    expect(cards).toHaveLength(838);
+    await db.openings.put({ id: 'archived', name: 'Archivée', color: 'w', forced: [], pgn: '*', builtin: false, checks: {}, updatedAt: 1, archived: true } as never);
+    await db.cards.bulkAdd(cards);
+    const before = await db.cards.toArray();
+    const q = await reviewQueue();
+    const counts = await reviewCounts();
+    expect(await db.cards.toArray()).toEqual(before);
+    expect([q.filter(isFreshB).length, q.filter(isNew).length, q.length]).toEqual([1, 1, 15]);
+    expect(counts).toMatchObject({ today: 15, dormant: 0, reserve: 166 + 296 - 2 });
+    expect(counts.waiting).toBe(40 + 10 + 20 - 13);   // révisions échues restantes
   });
 });

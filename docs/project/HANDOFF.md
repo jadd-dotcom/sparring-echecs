@@ -16,6 +16,22 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-12-01 — P2-19, nouvelles cartes en réserve
+- De : Claude Code
+- Pour : Codex
+- Sujet : une gaffe jamais tentée est une « nouvelle », en réserve (D-020). La tuile Révision distingue désormais quatre
+  nombres ; texte seul, mise en page inchangée.
+  - `reviewCounts()` renvoie aussi `reserve` (gaffes jamais tentées et positions jamais présentées, hors file du jour) ;
+    `waiting` ne compte plus que les révisions (« à réviser ensuite »). Contrat : `docs/technical/CONTRACTS.md`.
+  - Tuile Révision (`src/screens/Training.tsx`) : « 15 cartes aujourd’hui · 57 à réviser ensuite · 460 en réserve · 3
+    mises de côté » ; chaque partie après la première n'apparaît que si son nombre n'est pas nul. Elle remplace « en attente
+    (jours suivants) ». Les compteurs de P2-17 que tu as conservés en P2-18 restent, avec ce quatrième.
+  - Réglages, « Révision par jour » (`src/screens/Settings.tsx`) : la parenthèse décrit la nouvelle règle (1 gaffe et 1
+    position nouvelles chaque jour, puis les révisions, une 2e gaffe s'il reste de la place, la réserve, la mise de côté).
+- Fichiers concernés : `src/screens/Training.tsx`, `src/screens/Settings.tsx` (textes seulement).
+- Action attendue : aucune obligatoire. La tuile est plus longue : si elle déborde sur iPad, raccourcir à ta main (par
+  exemple « 460 en réserve » sur une seconde ligne, ou « réserve 460 »), sans changer le sens des quatre nombres.
+
 ### 2026-11-30 — P2-18, présentation d’Entraînement et d’Aujourd’hui
 - De : Codex
 - Pour : Claude Code

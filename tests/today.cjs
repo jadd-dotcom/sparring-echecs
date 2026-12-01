@@ -103,11 +103,17 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
   await p.screenshot({ path: OUT + '/today-2-coche.png' });
 
   // ---------- Révision plafonnée (15 par défaut, réglable) : le reste attend
-  // Une carte sur deux en retard de 2 jours, les autres de plus de 30 jours : celles-ci sont mises de côté (P2-17).
-  await p.evaluate(() => {
+  // Positions déjà tentées : une sur deux en retard de 2 jours, les autres de plus de 30 jours, mises de côté (P2-17).
+  // Plus 3 gaffes jamais tentées, échues hier : des nouvelles (P2-19) ; 1 entre dans la file, 2 restent en réserve.
+  const fresh = await p.evaluate(async () => {
     const d = new Date(); d.setDate(d.getDate() - 2);
     const recent = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    return window.__db.cards.filter((c) => c.kind === 'drill').modify((c) => { c.due = c.id % 2 ? recent : '2000-01-01'; });
+    await window.__db.cards.filter((c) => c.kind === 'drill').modify((c) => { c.due = c.id % 2 ? recent : '2000-01-01'; c.attempts = [{ date: 1, uci: 'a', ok: false }]; });
+    const drill = (await window.__db.cards.filter((c) => c.kind === 'drill').toArray())[0];
+    const { id, openingId, key, ...rest } = drill;
+    const out = [];
+    for (let i = 0; i < 3; i++) out.push(await window.__db.cards.add({ ...rest, kind: 'mistake', severity: 'blunder', gameId: 0, due: recent, createdAt: Date.now() + i, attempts: [] }));
+    return out;
   });
   await p.getByTestId('tab-training').tap();
   const rv = (await p.getByTestId('nav-revise').innerText()).replace(/\s+/g, ' ');
@@ -118,16 +124,20 @@ const assert = (c, m) => { if (!c) throw new Error('ÉCHEC: ' + m); console.log(
     const live = drills.filter((c) => !arch.has(c.openingId));
     return { all: drills.length, old: drills.filter((c) => c.due === '2000-01-01').length,
       liveRecent: live.filter((c) => c.due !== '2000-01-01').length, liveOld: live.filter((c) => c.due === '2000-01-01').length,
-      dormant: drills.filter((c) => typeof c.dormantAt === 'number').length };
+      dormant: drills.filter((c) => typeof c.dormantAt === 'number').length,
+      reserve: (await window.__db.cards.filter((c) => (c.kind ?? 'mistake') === 'mistake' && c.attempts.length === 0).count()) - 1 };
   });
-  const m = rv.match(/15 cartes aujourd’hui · (\d+) en attente \(jours suivants\) · (\d+) mises? de côté/);
-  assert(m && +m[1] === n.liveRecent - 15 && +m[2] === n.liveOld, `Entraînement : révision plafonnée à 15, ${n.liveRecent - 15} en attente, ${n.liveOld} mises de côté (${rv})`);
+  const m = rv.match(/15 cartes aujourd’hui · (\d+) à réviser ensuite · (\d+) en réserve · (\d+) mises? de côté/);
+  assert(m && +m[1] === n.liveRecent - 14 && +m[2] === n.reserve && +m[3] === n.liveOld,
+    `Entraînement : 15 cartes (1 gaffe nouvelle + 14 révisions), ${n.liveRecent - 14} à réviser ensuite, ${n.reserve} en réserve, ${n.liveOld} mises de côté (${rv})`);
   assert(n.dormant === n.old && (await p.evaluate(() => window.__db.cards.filter((c) => c.kind === 'drill').count())) === n.all,
-    `cartes en retard de plus de 30 jours marquées dormantAt (${n.dormant}/${n.old}), aucune supprimée (${n.all} positions)`);
+    `cartes tentées en retard de plus de 30 jours marquées dormantAt (${n.dormant}/${n.old}), aucune supprimée (${n.all} positions)`);
+  await p.evaluate((ids) => window.__db.cards.bulkDelete(ids), fresh);
   await p.getByTestId('tab-today').tap();
   await p.getByRole('button', { name: 'Réglages' }).tap();
   await p.getByText('Sans limite').waitFor();
-  assert(await p.getByText(/en retard de plus de 30 jours est mise de côté, sans être supprimée/).count() === 1, 'Réglages : la règle de mise de côté est écrite sous « Révision par jour »');
+  assert(await p.getByText(/1 gaffe nouvelle et 1 position nouvelle de mon répertoire, puis les révisions.*déjà tentée en retard de plus de 30 jours est mise de côté/).count() === 1,
+    'Réglages : la règle des nouvelles et de la mise de côté est écrite sous « Révision par jour »');
   await p.locator('label.radio', { hasText: /^\s*10\s*$/ }).tap();
   await p.getByTestId('back').tap();
   await p.getByTestId('tab-training').tap();

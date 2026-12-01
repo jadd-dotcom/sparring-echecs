@@ -9,7 +9,12 @@ import {
 import { stockfish } from './engines/stockfish';
 import { evalToCp, type Eval } from './lib/winpct';
 import { addDays, dayKey, INTERVALS } from './lib/srs';
-import { allowance, byRecentDue, DEFAULT_REVISE_CAP, dormancyChanges, interleaveFresh, prioritize, RESERVED_NEW_DRILL, reviewedToday, splitToday } from './lib/dailyPlan';
+import {
+  allowance, blundersShownToday, byRecentDue, dailyQueue, DEFAULT_REVISE_CAP, dormancyChanges, interleaveFresh, isDormant, isFreshBlunder,
+  orderFreshBlunders, prioritize, reviewedToday, splitThreat,
+} from './lib/dailyPlan';
+import { SAFETY_MOTIFS } from './lib/mistakeCards';
+import type { Motif } from './lib/report/motifs';
 import { GOALS, type GoalState } from './lib/goals';
 
 export const MAX_LOSS_CP = 50;         // 0,5 pion
@@ -199,15 +204,32 @@ async function dueCards(openingId?: string): Promise<Card[]> {
   return [...due, ...interleaveFresh(fresh, introduced).slice(0, quota)];
 }
 
+/** Motifs de l'objectif actif (aucun si l'objectif est désactivé ; le premier objectif par défaut). */
+async function goalMotifs(): Promise<Motif[]> {
+  const goal = (await db.meta.get('goals'))?.value as GoalState | undefined;
+  const goalDef = goal ? (goal.active === null ? null : GOALS[goal.active]) : GOALS[0];
+  return goalDef?.motifs ?? [];
+}
+
+/**
+ * Motif et date de la partie d'où vient chaque carte d'erreur. Le motif n'est pas sur la carte : il vient de l'analyse de
+ * la partie (`games[].analysis[].detail.motif`, calculé par Stockfish à l'analyse), retrouvé par le coup joué et le
+ * meilleur coup. Sans détail enregistré, il est inconnu.
+ */
+async function gameInfo(cards: Card[]): Promise<(c: Card) => { motif?: Motif; gameDate?: number }> {
+  const ids = [...new Set(cards.filter((c) => (c.kind ?? 'mistake') === 'mistake' && c.gameId).map((c) => c.gameId))];
+  const games = new Map((await db.games.bulkGet(ids)).filter((g): g is Game => !!g).map((g) => [g.id!, g]));
+  return (c) => {
+    const g = games.get(c.gameId);
+    return { motif: g?.analysis?.find((a) => a.uci === c.playedUci && a.bestUci === c.bestUci)?.detail?.motif, gameDate: g?.date };
+  };
+}
+
 /** Toutes les cartes à revoir, dans l'ordre de priorité : motifs de l'objectif, Lis la menace, puis le reste ; à rang égal, les plus récemment dues. */
 async function prioritized(): Promise<Card[]> {
   const cards = await dueCards();
-  const goal = (await db.meta.get('goals'))?.value as GoalState | undefined;
-  const goalDef = goal ? (goal.active === null ? null : GOALS[goal.active]) : GOALS[0];
-  const ids = [...new Set(cards.filter((c) => (c.kind ?? 'mistake') === 'mistake' && c.gameId).map((c) => c.gameId))];
-  const games = new Map((await db.games.bulkGet(ids)).filter((g): g is Game => !!g).map((g) => [g.id!, g]));
-  const motifOf = (c: Card) => games.get(c.gameId)?.analysis?.find((a) => a.uci === c.playedUci && a.bestUci === c.bestUci)?.detail?.motif;
-  return prioritize(cards, motifOf, goalDef?.motifs ?? []);
+  const info = await gameInfo(cards);
+  return prioritize(cards, (c) => info(c).motif, await goalMotifs());
 }
 
 /** Cartes encore permises aujourd'hui sous le plafond de la révision (Infinity : sans limite). */
@@ -230,22 +252,56 @@ export async function syncDormant(today = dayKey(), now = Date.now()): Promise<{
 }
 
 /**
- * Les cartes du jour réparties entre l'étape « Lis la menace » (au plus 5) et la Révision (les autres). Sous le plafond,
- * 2 places par jour vont à de nouvelles positions de répertoire (moins celles déjà présentées aujourd'hui), puis les
- * cartes échues, puis les cartes mises de côté s'il reste de la place.
+ * Les cartes du jour réparties entre l'étape « Lis la menace » (au plus 5) et la Révision (les autres), avec les compteurs
+ * de la tuile Révision.
+ * - Sous le plafond (D-020) : 1 gaffe nouvelle et 1 position nouvelle garanties, puis les révisions par priorité, puis
+ *   d'autres nouvelles jusqu'à 2 gaffes et 1 position dans la journée, puis les cartes mises de côté (`dailyQueue`).
+ *   Une carte de gaffe jamais tentée est une nouvelle, jamais une révision ; elle attend en réserve.
+ * - Sans limite : comme avant P2-19, toutes les cartes échues (gaffes jamais tentées comprises) et jusqu'à 10 nouvelles
+ *   positions.
+ * `waiting` : révisions qui attendent les jours suivants ; `reserve` : nouvelles qui attendent (gaffes jamais tentées,
+ * positions jamais présentées) ; `dormant` : cartes mises de côté qui ne reviennent pas aujourd'hui.
  */
 async function todaySplit() {
   await syncDormant();
-  const [all, cards, intro] = await Promise.all([prioritized(), db.cards.toArray(), introducedToday()]);
-  const left = allowance(await getReviseCap(), reviewedToday(cards));
-  return splitToday(all, left, reviewedToday(cards.filter((c) => c.kind === 'threat')), Math.max(0, RESERVED_NEW_DRILL - intro), (c) => c.due === DUE_NEW);
+  const today = dayKey();
+  const [cards, intro, cap, arch] = await Promise.all([db.cards.toArray(), introducedToday(), getReviseCap(), archivedIds()]);
+  const left = allowance(cap, reviewedToday(cards, today));
+  const threatDone = reviewedToday(cards.filter((c) => c.kind === 'threat'), today);
+  const active = cards.filter((c) => !c.openingId || !arch.has(c.openingId));
+  const freshBlunders = active.filter(isFreshBlunder);
+  const freshDrills = active.filter((c) => c.due === DUE_NEW);
+  let list: Card[];
+  let waiting = 0;
+  let dormant = 0;
+  if (left === Infinity) {
+    list = await prioritized();
+  } else {
+    const info = await gameInfo(freshBlunders);
+    const goal = await goalMotifs();
+    const due = prioritize(active.filter((c) => c.due !== DUE_NEW && c.due <= today && !isFreshBlunder(c)), (c) => info(c).motif, goal);
+    const introduced: Record<string, number> = {};
+    for (const c of active) if (c.kind === 'drill' && c.due !== DUE_NEW) introduced[c.openingId ?? ''] = (introduced[c.openingId ?? ''] ?? 0) + 1;
+    const q = dailyQueue({
+      reviews: due.filter((c) => !isDormant(c)), dormant: due.filter(isDormant),
+      blunders: orderFreshBlunders(freshBlunders.filter((c) => c.due <= today), info, [...new Set([...goal, ...SAFETY_MOTIFS])]),
+      drills: interleaveFresh(freshDrills, introduced),
+      left, shown: { blunder: blundersShownToday(cards, today), drill: intro },
+    });
+    list = q.today;
+    waiting = q.reviewsLeft;
+    dormant = q.dormantLeft;
+  }
+  const taken = new Set(list.map((c) => c.id));
+  const reserve = [...freshBlunders, ...freshDrills].filter((c) => !taken.has(c.id)).length;
+  return { ...splitThreat(list, threatDone), waiting, dormant, reserve };
 }
 
 /**
  * Cartes à revoir aujourd'hui. Avec `openingId` : cette ouverture seulement (drill), sans plafond, les plus récemment
  * dues d'abord, puis jusqu'à 10 nouvelles positions. Sinon : plafond quotidien (Réglages), d'abord les cartes des motifs
- * de l'objectif, puis « Lis la menace », puis le reste (à rang égal, les plus récemment dues), dont 2 places pour de
- * nouvelles positions de répertoire ; le reste attend les jours suivants. `only: 'threat'` : l'étape « Lis la menace »
+ * de l'objectif, puis « Lis la menace », puis le reste (à rang égal, les plus récemment dues), avec 1 gaffe nouvelle et 1
+ * position nouvelle garanties, et 3 nouvelles au plus par jour (D-020) ; le reste attend les jours suivants. `only: 'threat'` : l'étape « Lis la menace »
  * (au plus 5 positions) ; sans `only` : la Révision, sans ces positions-là.
  */
 export async function reviewQueue(openingId?: string, opts: { only?: 'threat' } = {}): Promise<Card[]> {
@@ -255,12 +311,13 @@ export async function reviewQueue(openingId?: string, opts: { only?: 'threat' } 
 }
 
 /**
- * Révision (sans les « Lis la menace » du jour), « Lis la menace » (au plus 5), cartes des jours suivants (« en
- * attente ») et cartes mises de côté qui ne reviennent pas aujourd'hui.
+ * Révision (sans les « Lis la menace » du jour), « Lis la menace » (au plus 5), révisions des jours suivants (« à
+ * réviser »), nouvelles en réserve (gaffes jamais tentées, positions jamais présentées) et cartes mises de côté qui ne
+ * reviennent pas aujourd'hui.
  */
-export async function reviewCounts(): Promise<{ today: number; waiting: number; threat: number; dormant: number }> {
+export async function reviewCounts(): Promise<{ today: number; waiting: number; threat: number; dormant: number; reserve: number }> {
   const split = await todaySplit();
-  return { today: split.revise.length, waiting: split.waiting, threat: split.threat.length, dormant: split.dormant };
+  return { today: split.revise.length, waiting: split.waiting, threat: split.threat.length, dormant: split.dormant, reserve: split.reserve };
 }
 
 // ---------------------------------------------------------------- suivi du répertoire (toutes les parties)

@@ -61,8 +61,9 @@ describe('mise de côté (P2-17) sur une base au schéma actuel', () => {
 
     await db.open();
     expect(db.verno).toBe(3);
-    const late = before.filter((c) => c.due !== 'new' && c.due < addDays(today, -30)).length;
-    expect(late).toBeGreaterThan(100);   // retards de 31 à 89 jours
+    // P2-19 : seules les cartes déjà tentées sont mises de côté.
+    const late = before.filter((c) => c.due !== 'new' && c.attempts.length > 0 && c.due < addDays(today, -30)).length;
+    expect(late).toBeGreaterThan(80);   // retards de 31 à 89 jours, cartes tentées
     const r = await syncDormant(today, 1_796_000_000_000);
     expect(r).toEqual({ marked: late, woken: 0 });
     const after = await db.cards.toArray();

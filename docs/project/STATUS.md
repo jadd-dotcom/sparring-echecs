@@ -78,6 +78,11 @@ la file est sous le plafond. Retour arrière vérifié avec le build de `main`. 
 retard », soumise à validation. À faire avant la fusion : exporter une sauvegarde depuis Réglages sur l'iPad.
 La PR #59 a depuis été fusionnée dans `main` (`5d3b113`).
 
+P2-19 — Dosage des cartes de gaffe nouvelles (Claude Code, D-020, remplace D-017). Une gaffe jamais tentée est une
+nouvelle, en réserve ; chaque jour 1 gaffe et 1 position garanties, puis les révisions, puis une 2e gaffe s'il reste de la
+place. Aucune carte existante réécrite. PR « P2-19 : dosage des cartes de gaffe nouvelles », soumise à validation.
+La PR #59 a depuis été fusionnée dans `main` (`5d3b113`).
+
 ## Blocages
 Aucun.
 

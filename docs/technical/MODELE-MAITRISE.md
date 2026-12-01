@@ -315,6 +315,10 @@ vient de réglages de file et de dosage qui ne coûtent presque rien.
    - le drill d'une ouverture reste sans plafond et inchangé ; les cartes des ouvertures archivées sont marquées comme les
      autres mais restent hors de la file, comme avant ;
    - **non réalisé** (hors périmètre de P2-17) : réactivation quand le motif réapparaît en partie, bouton « réactiver ».
+
+   **Modifié en P2-19 (D-020)** : seules les cartes déjà tentées sont mises de côté (une gaffe jamais tentée, une position
+   apprise en leçon ou une nouvelle position ne le sont jamais) ; les cartes mises de côté reviennent après les nouvelles du
+   jour (3 au plus), et non plus avant les positions nouvelles au-delà des places réservées.
 4. FSRS, s'il est adopté : `step` et `due` du moteur actuel restent écrits en parallèle pendant une période de transition
    (hypothèse : deux mois), pour pouvoir revenir sans perte.
 
