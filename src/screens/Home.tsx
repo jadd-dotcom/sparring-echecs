@@ -63,11 +63,14 @@ export default function Home() {
       <header className="today-top">
         <div>
           <p className="today-brand">Sparring Échecs</p>
-          <h1 aria-label="Aujourd’hui — Sparring Échecs">Aujourd’hui</h1>
+          <h1 className="sobre-title" aria-label="Aujourd’hui — Sparring Échecs">Aujourd’hui</h1>
           <p className="muted today-date">{date}</p>
         </div>
         <div className="today-tools">
-          <span className="level-chip" data-testid="level-chip" title="Ton niveau estimé · Maia jouera à ce niveau">{Math.round(d.rating)} · Maia {Math.round(d.bot)}</span>
+          <span className="level-chip" data-testid="level-chip" title="Ton niveau estimé · Maia jouera à ce niveau">
+            <span className="level-chip-label">Niveau interne</span>
+            <span>{Math.round(d.rating)} · Maia {Math.round(d.bot)}</span>
+          </span>
           <button className="icon-btn today-settings" aria-label="Réglages" onClick={() => go({ name: 'settings' })}><Settings aria-hidden /></button>
         </div>
       </header>

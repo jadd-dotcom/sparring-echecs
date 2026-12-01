@@ -718,16 +718,32 @@ button.icon-btn { min-width: 48px; min-height: 48px; padding: 8px; background: t
 button.icon-btn svg { width: 26px; height: 26px; }
 button.main-action { width: 100%; min-height: 60px; font-size: 1.2rem; margin: 10px 0 6px; border-radius: 14px; }
 
+.sobre-title { font: 650 clamp(2.2rem, 5.8vw, 3.5rem)/1.04 'Source Serif 4', Georgia, serif; margin: 0; letter-spacing: -.035em; }
+
+/* Entraînement · tuiles Sobre. */
+.training > .sobre-title { margin: 8px 0 18px; }
+.training .nav-cards { gap: 12px; }
+.training .nav-card { min-width: 0; min-height: 76px; margin: 0; border-color: var(--sobre-line); border-radius: 12px; }
+.training .nav-card-text { min-width: 0; gap: 4px; }
+.training .nav-card-text b { font-size: 1.1rem; line-height: 1.2; }
+.training .nav-card-text .small { line-height: 1.4; overflow-wrap: anywhere; }
+.training .nav-card > .ico { margin: 0; }
+.training .training-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; }
+.training .training-icon svg { width: 21px; height: 21px; }
+@media (min-width: 700px) {
+  .training .nav-card { min-height: clamp(110px, 15vh, 148px); }
+}
+
 /* Aujourd’hui · panneaux Sobre et classement Chess.com Rapid. */
 .home.today { max-width: 1060px; }
 .today-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0 0; margin-bottom: 17px; }
 .today-brand { font-size: .96rem; font-weight: 650; margin: 0 0 4px; }
-.today-top h1 { font: 650 clamp(2.2rem, 5.8vw, 3.5rem)/1.04 'Source Serif 4', Georgia, serif; margin: 0; letter-spacing: -.035em; }
 .today-date { font-size: .9rem; margin: 4px 0 0; }
 .today-tools { display: flex; gap: 4px; align-items: center; }
 .today-tools .icon-btn { margin: 0; }
-.level-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 4px 10px; border-radius: 16px;
+.level-chip { display: inline-flex; flex-direction: column; min-height: 34px; padding: 4px 10px; border-radius: 16px; line-height: 1.15;
   background: var(--surface-2); color: var(--muted); font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.level-chip-label { font-size: .75rem; font-weight: 500; }
 .today-overview { display: grid; gap: 14px; }
 .today-panel.card.flat { border-color: var(--sobre-line); border-radius: 12px; }
 .today-overview .today-panel { margin: 0; min-width: 0; }
@@ -753,10 +769,12 @@ button.main-action { width: 100%; min-height: 60px; font-size: 1.2rem; margin: 1
 .rapid-milestones ol { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; margin: 0; }
 .rapid-milestones li { display: grid; gap: 3px; justify-items: center; text-align: center; color: var(--muted);
   font-variant-numeric: tabular-nums; font-size: clamp(.68rem, 1.55vw, .82rem); white-space: nowrap; }
-.rapid-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); }
-.rapid-milestones .reached, .rapid-milestones .up-next { color: var(--accent); font-weight: 700; }
+.rapid-dot { display: grid; place-items: center; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--muted); }
+.rapid-milestones .reached { color: var(--accent); font-weight: 700; }
 .rapid-milestones .reached .rapid-dot { background: var(--accent); border-color: var(--accent); }
-.rapid-milestones .up-next .rapid-dot { border-color: var(--accent); }
+.rapid-dot svg { width: 10px; height: 10px; stroke-width: 2.8; color: var(--bg); }
+.rapid-milestones .up-next { color: var(--ink); font-weight: 600; }
+.rapid-milestones .up-next .rapid-dot { border-radius: 2px; transform: scale(.8) rotate(45deg); }
 .rapid-bar { display: block; width: 100%; height: 8px; margin: 8px 0 0; accent-color: var(--accent); }
 .today-rapid .rapid-next b { color: var(--ink); }
 .rapid-import { margin: 10px 0 4px; }
@@ -765,6 +783,8 @@ button.main-action { width: 100%; min-height: 60px; font-size: 1.2rem; margin: 1
 button.step-btn { width: 100%; justify-content: flex-start; gap: 10px; text-align: left; padding: 5px 9px; margin: 0; border-radius: 8px; }
 .session-step .step-check {
   position: relative; flex: none; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+}
+.session-step .step-check, .training .training-icon {
   background: var(--surface-2); color: var(--accent); border: 1px solid var(--sobre-line);
 }
 .session-step .step-check svg { width: 18px; height: 18px; }
@@ -778,13 +798,16 @@ button.step-btn { width: 100%; justify-content: flex-start; gap: 10px; text-alig
 .step-text { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 1px; }
 .step-min { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .today-links { margin-top: 12px; }
-.today :is(button, a):focus-visible, .tabbar :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+:is(.today, .training, .tabbar) :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 @media (min-width: 700px) {
   .today-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .today-next { grid-column: 1 / -1; }
 }
+@media (orientation: landscape) {
+  .today-overview { align-items: start; }
+}
 @media (orientation: landscape) and (min-width: 920px) {
-  .today-overview { grid-template-columns: minmax(0, .96fr) minmax(0, 1.02fr) minmax(0, 1.04fr); }
+  .today-overview { grid-template-columns: minmax(0, .9fr) minmax(0, 1.24fr) minmax(0, 1fr); }
   .today-next { grid-column: auto; }
   .today-overview .today-panel { padding-inline: 12px; }
 }
