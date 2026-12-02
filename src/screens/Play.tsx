@@ -238,7 +238,7 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
       <aside className="side-col">
         <div className="game-context">
           {op && <div className="theme-line"><BookOpen aria-hidden className="ico sm" /> <span className="sr-only">Partie à thème : </span><b>{op.name}</b></div>}
-          {cur.unrated && <div className="theme-line"><CircleDashed aria-hidden className="ico sm" /> <span className="sr-only">Partie non comptée : sans effet sur ton niveau</span><span aria-hidden="true">Non comptée</span></div>}
+          {cur.unrated && <div className="theme-line game-unrated"><CircleDashed aria-hidden className="ico sm" /> <span className="sr-only">Partie non comptée : sans effet sur ton niveau</span><span aria-hidden="true">Non comptée</span></div>}
         </div>
         <div className="game-heading">
           <div className="player-line">
@@ -282,13 +282,15 @@ export default function Play({ opening, unrated }: { opening?: string; unrated?:
           </div>
         )}
         {!ended && canCancel(cur) && <p className="muted small">Annulation possible pendant tes {CANCEL_MAX_MY_MOVES} premiers coups ; ensuite, seulement nulle ou abandon.</p>}
-        {loadPct !== null && (
-          <div className="card">{prep ? <>Premier lancement : téléchargement pour le hors ligne ({prep})…</> : <>Chargement de Maia… {loadPct}%</>}
-            <div className="progress"><div style={{ width: loadPct + '%' }} /></div>
-          </div>
-        )}
         {suite.panel}
-        {msg && <div className="card notice">{msg}</div>}
+        <div className="game-feedback">
+          {loadPct !== null && (
+            <div className="card game-loading">{prep ? <>Premier lancement : téléchargement pour le hors ligne ({prep})…</> : <>Chargement de Maia… {loadPct}%</>}
+              <div className="progress"><div style={{ width: loadPct + '%' }} /></div>
+            </div>
+          )}
+          {msg && <div className="card notice" role="status">{msg}</div>}
+        </div>
       </aside>
 
       {confirmCancel && (
