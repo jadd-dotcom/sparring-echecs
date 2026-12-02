@@ -1,6 +1,10 @@
 // Plan du jour : plafond et priorités de la révision, étapes de la séance, piège du jour.
 import { describe, expect, it } from 'vitest';
-import { allowance, byRecentDue, DORMANT_AFTER_DAYS, dormancyChanges, FRESH_DUE, interleaveFresh, isDormant, isLongOverdue, nextStep, pickTrap, prioritize, RESERVED_NEW_DRILL, reviewedToday, sessionSteps, splitToday, takeToday, THREAT_STEP_MAX, type SessionInput } from './dailyPlan';
+import {
+  allowance, blundersShownToday, byRecentDue, DAILY_NEW, dailyQueue, DORMANT_AFTER_DAYS, dormancyChanges, FRESH_DUE, GUARANTEED_NEW, interleaveFresh,
+  isDormant, isFreshBlunder, isLongOverdue, isNewCard, nextStep, orderFreshBlunders, pickTrap, prioritize, reviewedToday, sessionSteps, splitThreat,
+  THREAT_STEP_MAX, type SessionInput,
+} from './dailyPlan';
 import { addDays } from './srs';
 import { DUE_NEW, type CardKind } from '../db';
 
@@ -62,61 +66,15 @@ describe('séance du jour : « Lis la menace » (5 au plus) et Révision sans do
   const mk = (kind: 'threat' | 'mistake', i: number) => ({ kind, id: i });
   const all = [mk('mistake', 1), ...Array.from({ length: 7 }, (_, i) => mk('threat', 10 + i)), mk('mistake', 2), mk('mistake', 3)];
   it('au plus 5 positions « Lis la menace », retirées de la Révision', () => {
-    const s = splitToday(all, Infinity, 0);
+    const s = splitThreat(all, 0);
     expect(s.threat.map((c) => c.id)).toEqual([10, 11, 12, 13, 14]);
     expect(s.revise.map((c) => c.id)).toEqual([1, 15, 16, 2, 3]);
     expect(s.threat.length + s.revise.length).toBe(all.length);   // chaque carte comptée une fois
-    expect(s.waiting).toBe(0);
   });
-  it('plafond : les cartes au-delà attendent ; déjà 3 menaces revues aujourd’hui → 2 de plus', () => {
-    const s = splitToday(all, 6, 3);
-    expect(s.threat.map((c) => c.id)).toEqual([10, 11]);
-    expect(s.revise.map((c) => c.id)).toEqual([1, 12, 13, 14]);
-    expect(s.waiting).toBe(4);
-    expect(splitToday(all, Infinity, 5).threat).toEqual([]);
+  it('déjà 3 menaces revues aujourd’hui → 2 de plus ; 5 → aucune', () => {
+    expect(splitThreat(all, 3).threat.map((c) => c.id)).toEqual([10, 11]);
+    expect(splitThreat(all, 5).threat).toEqual([]);
     expect(THREAT_STEP_MAX).toBe(5);
-  });
-});
-
-describe('places réservées aux nouvelles positions de répertoire (2 par jour)', () => {
-  const due = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, kind: 'mistake' as const, due: '2026-11-20' }));
-  const fresh = (n: number) => Array.from({ length: n }, (_, i) => ({ id: 100 + i, kind: 'drill' as const, due: FRESH_DUE }));
-  const ids = (xs: { id: number }[]) => xs.map((c) => c.id);
-  const isNew = (c: { due: string }) => c.due === FRESH_DUE;
-  it('pile plus grande que le plafond : 2 places pour les nouvelles positions, le reste aux cartes échues', () => {
-    expect(RESERVED_NEW_DRILL).toBe(2);
-    const t = takeToday([...due(30), ...fresh(10)], 15, 2, isNew);
-    expect(t).toHaveLength(15);
-    expect(ids(t.filter(isNew))).toEqual([100, 101]);
-    expect(ids(t.filter((c) => !isNew(c)))).toEqual(ids(due(13)));
-  });
-  it('moins de 2 nouvelles positions : seulement celles qui restent', () => {
-    const t = takeToday([...due(30), ...fresh(1)], 15, 2, isNew);
-    expect(ids(t.filter(isNew))).toEqual([100]);
-    expect(t.filter((c) => !isNew(c))).toHaveLength(14);
-    expect(takeToday(due(30), 15, 2, isNew)).toHaveLength(15);
-  });
-  it('plafond atteint (0 place) : rien ; 1 place : la nouvelle position passe d’abord', () => {
-    expect(takeToday([...due(5), ...fresh(3)], 0, 2, isNew)).toEqual([]);
-    expect(ids(takeToday([...due(5), ...fresh(3)], 1, 2, isNew))).toEqual([100]);
-  });
-  it('file vide ; peu de cartes échues : les places libres vont aussi aux nouvelles positions', () => {
-    expect(takeToday([], 15, 2, isNew)).toEqual([]);
-    expect(ids(takeToday([...due(3), ...fresh(10)], 15, 2, isNew))).toEqual([1, 2, 3, ...Array.from({ length: 10 }, (_, i) => 100 + i)]);
-  });
-  it('déjà 2 nouvelles positions présentées aujourd’hui (réserve 0) : ordre de priorité seul', () => {
-    expect(takeToday([...due(30), ...fresh(10)], 15, 0, isNew).filter(isNew)).toEqual([]);
-  });
-  it('sans limite : toutes les cartes, comme avant', () => {
-    const all = [...due(30), ...fresh(10)];
-    expect(takeToday(all, Infinity, 2, isNew)).toBe(all);
-    expect(splitToday(all, Infinity, 0, 2).waiting).toBe(0);
-  });
-  it('dans la séance : les nouvelles positions vont à la Révision, le reste attend', () => {
-    const s = splitToday([...due(30), ...fresh(10)], 15, 0, 2);
-    expect(s.revise.filter(isNew)).toHaveLength(2);
-    expect(s.revise).toHaveLength(15);
-    expect(s.waiting).toBe(25);
   });
 });
 
@@ -130,62 +88,116 @@ describe('nouvelles positions : à tour de rôle entre les ouvertures', () => {
   });
 });
 
-describe('mise de côté des cartes en retard de plus de 30 jours (P2-17)', () => {
-  const T = '2026-11-30';
-  const c = (id: number, late: number | 'new', extra: { kind?: CardKind; dormantAt?: number } = {}) =>
-    ({ id, kind: 'mistake' as CardKind, due: late === 'new' ? FRESH_DUE : addDays(T, -late), createdAt: id, attempts: [], ...extra });
-  const ids = (xs: { id: number }[]) => xs.map((x) => x.id);
-  const isNew = (x: { due: string }) => x.due === FRESH_DUE;
+const tried = [{ date: 1, uci: 'a', ok: false }];
 
-  it('30 jours de retard exactement : non ; 31 jours : oui ; nouvelle position jamais présentée : jamais', () => {
+describe('mise de côté des cartes en retard de plus de 30 jours (P2-17, P2-19)', () => {
+  const T = '2026-11-30';
+  const c = (id: number, late: number | 'new', extra: { kind?: CardKind; dormantAt?: number; attempts?: typeof tried } = {}) =>
+    ({ id, kind: 'mistake' as CardKind, due: late === 'new' ? FRESH_DUE : addDays(T, -late), createdAt: id, attempts: tried, ...extra });
+  const ids = (xs: { id: number }[]) => xs.map((x) => x.id);
+
+  it('carte déjà tentée : 30 jours de retard exactement, non ; 31 jours, oui', () => {
     expect(DORMANT_AFTER_DAYS).toBe(30);
     expect(isLongOverdue(c(1, 30), T)).toBe(false);
     expect(isLongOverdue(c(2, 31), T)).toBe(true);
-    expect(isLongOverdue(c(3, 400), T)).toBe(true);
-    expect(isLongOverdue(c(4, 'new'), T)).toBe(false);
     expect(isLongOverdue(c(5, -3), T)).toBe(false);   // pas encore due
   });
-  it('mises à jour : marquer les cartes à plus de 30 jours, réactiver celles qui ne le sont plus, ne rien toucher d’autre', () => {
-    const cs = [c(1, 30), c(2, 31), c(3, 'new'), c(4, 45, { dormantAt: 5 }), c(5, -1, { dormantAt: 5 }), c(6, 2, { dormantAt: 5 })];
+  it('carte jamais tentée : jamais mise de côté (gaffe de 40 jours, position apprise en leçon, nouvelle position)', () => {
+    expect(isLongOverdue(c(1, 40, { attempts: [] }), T)).toBe(false);
+    expect(isLongOverdue(c(2, 400, { kind: 'drill', attempts: [] }), T)).toBe(false);
+    expect(isLongOverdue(c(3, 'new', { kind: 'drill', attempts: [] }), T)).toBe(false);
+  });
+  it('mises à jour : marquer les cartes tentées à plus de 30 jours ; réactiver celles qui ne le sont plus ou jamais tentées', () => {
+    const cs = [c(1, 30), c(2, 31), c(3, 'new', { kind: 'drill', attempts: [] }), c(4, 45, { dormantAt: 5 }), c(5, -1, { dormantAt: 5 }),
+      c(6, 40, { attempts: [] }), c(7, 50, { attempts: [], dormantAt: 5 })];
     const { mark, wake } = dormancyChanges(cs, T);
     expect(ids(mark)).toEqual([2]);
-    expect(ids(wake)).toEqual([5, 6]);
+    expect(ids(wake)).toEqual([5, 7]);
     expect(isDormant(cs[3])).toBe(true);
-    expect(isDormant(cs[0])).toBe(false);
   });
   it('ordre : cartes échues, puis mises de côté (même rang, puis les plus récemment mises de côté), puis nouvelles positions', () => {
     const cs = [c(1, 'new', { kind: 'drill' }), c(2, 40, { dormantAt: 100 }), c(3, 50, { kind: 'threat', dormantAt: 100 }), c(4, 5),
       c(5, 60, { dormantAt: 200 }), c(6, 35, { dormantAt: 100 }), c(7, 3, { kind: 'threat' })];
     expect(ids(prioritize(cs as never[], () => undefined, []))).toEqual([7, 4, 3, 5, 6, 2, 1]);
   });
-  const due = (n: number) => Array.from({ length: n }, (_, i) => c(i + 1, i));
-  const dormant = (n: number) => Array.from({ length: n }, (_, i) => c(50 + i, 40 + i, { dormantAt: 1000 - i }));
-  const fresh = (n: number) => Array.from({ length: n }, (_, i) => c(100 + i, 'new', { kind: 'drill' }));
-  it('file sous le plafond : les places libres vont aux cartes mises de côté, après les 2 places réservées et les cartes échues', () => {
-    const t = takeToday([...due(5), ...dormant(20), ...fresh(10)], 15, 2, isNew, isDormant);
-    expect(ids(t)).toEqual([1, 2, 3, 4, 5, ...ids(dormant(8)), 100, 101]);
-    const s = splitToday([...due(5), ...dormant(20), ...fresh(10)], 15, 0, 2);
-    expect([s.revise.length, s.waiting, s.dormant]).toEqual([15, 8, 12]);   // en attente : les 8 nouvelles positions restantes
+});
+
+describe('nouvelles cartes : 1 gaffe et 1 position garanties, 3 nouvelles au plus par jour (P2-19, D-020)', () => {
+  const rev = (n: number) => Array.from({ length: n }, (_, i) => `r${i + 1}`);
+  const dor = (n: number) => Array.from({ length: n }, (_, i) => `z${i + 1}`);
+  const bl = (n: number) => Array.from({ length: n }, (_, i) => `g${i + 1}`);
+  const dr = (n: number) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
+  const none = { blunder: 0, drill: 0 };
+  const q = (reviews: string[], blunders: string[], drills: string[], left = 15, shown = none, dormant: string[] = []) =>
+    dailyQueue({ reviews, dormant, blunders, drills, left, shown });
+
+  it('quotas : 2 gaffes et 1 position par jour, dont 1 et 1 garanties', () => {
+    expect(DAILY_NEW).toEqual({ blunder: 2, drill: 1 });
+    expect(GUARANTEED_NEW).toEqual({ blunder: 1, drill: 1 });
   });
-  it('file au plafond : aucune carte mise de côté ne revient, et elles ne comptent pas « en attente »', () => {
-    const s = splitToday([...due(30), ...dormant(20), ...fresh(10)], 15, 0, 2);
-    expect(s.revise.filter((x) => isDormant(x))).toEqual([]);
-    expect([s.revise.length, s.waiting, s.dormant]).toEqual([15, 25, 20]);
+  it('aucune révision en attente : 3 nouvelles seulement (2 gaffes, 1 position), le reste en réserve', () => {
+    const r = q([], bl(40), dr(20));
+    expect(r.today).toEqual(['g1', 'g2', 'p1']);
+    expect([r.reviewsLeft, r.newTaken]).toEqual([0, 3]);
   });
-  it('les 2 places réservées restent prioritaires, même avec une seule place', () => {
-    expect(ids(takeToday([...dormant(5), ...fresh(3)], 1, 2, isNew, isDormant))).toEqual([100]);
-    expect(ids(takeToday([...dormant(5), ...fresh(3)], 3, 2, isNew, isDormant))).toEqual([50, 100, 101]);
+  it('révisions au-dessus du plafond : les 2 garanties passent quand même, 13 révisions', () => {
+    const r = q(rev(40), bl(5), dr(5));
+    expect(r.today).toEqual([...rev(13), 'g1', 'p1']);
+    expect(r.reviewsLeft).toBe(27);
   });
-  it('sans limite : toutes les cartes, mises de côté comprises (après les échues), rien en attente ni de côté', () => {
-    const all = prioritize([...fresh(2), ...dormant(3), ...due(4)] as never[], () => undefined, []) as ReturnType<typeof c>[];
-    const s = splitToday(all, Infinity, 0, 2);
-    expect(ids(s.revise)).toEqual([1, 2, 3, 4, 50, 51, 52, 100, 101]);
-    expect([s.waiting, s.dormant]).toEqual([0, 0]);
+  it('plus de gaffes nouvelles que de places : 2 au plus, les premières dans l’ordre reçu', () => {
+    const r = q(rev(10), bl(50), dr(3));
+    expect(r.today).toEqual([...rev(10), 'g1', 'g2', 'p1']);
+    expect(r.today).toHaveLength(13);
   });
-  it('« Lis la menace » prend aussi ses positions parmi les cartes mises de côté qui reviennent', () => {
-    const thr = Array.from({ length: 3 }, (_, i) => c(200 + i, 40, { kind: 'threat', dormantAt: 1 }));
-    const s = splitToday([...due(2), ...thr], 15, 0, 0);
-    expect(ids(s.threat)).toEqual([200, 201, 202]);
-    expect(ids(s.revise)).toEqual([1, 2]);
+  it('aucune gaffe nouvelle : sa place revient aux révisions, pas aux positions', () => {
+    expect(q(rev(40), [], dr(5)).today).toEqual([...rev(14), 'p1']);
+    expect(q(rev(3), [], dr(5)).today).toEqual([...rev(3), 'p1']);
+  });
+  it('aucune position nouvelle : sa place revient aux révisions, pas aux gaffes', () => {
+    expect(q(rev(40), bl(5), []).today).toEqual([...rev(14), 'g1']);
+    expect(q(rev(3), bl(5), []).today).toEqual([...rev(3), 'g1', 'g2']);
+  });
+  it('3 nouvelles déjà présentées aujourd’hui : plus aucune ; 1 gaffe déjà vue : plus de garantie, mais une 2e s’il reste de la place', () => {
+    expect(q(rev(5), bl(5), dr(5), 15, { blunder: 2, drill: 1 }).today).toEqual(rev(5));
+    expect(q(rev(40), bl(5), dr(5), 14, { blunder: 1, drill: 0 }).today).toEqual([...rev(13), 'p1']);
+    expect(q(rev(3), bl(5), dr(5), 14, { blunder: 1, drill: 0 }).today).toEqual([...rev(3), 'g1', 'p1']);
+  });
+  it('places restantes : 0 → rien ; 1 → la gaffe garantie ; 2 → la gaffe et la position', () => {
+    expect(q(rev(5), bl(5), dr(5), 0).today).toEqual([]);
+    expect(q(rev(5), bl(5), dr(5), 1).today).toEqual(['g1']);
+    expect(q(rev(5), bl(5), dr(5), 2).today).toEqual(['g1', 'p1']);
+  });
+  it('cartes mises de côté : seulement s’il reste de la place après les révisions et les nouvelles', () => {
+    const r = q(rev(5), bl(5), dr(5), 15, none, dor(20));
+    expect(r.today).toEqual([...rev(5), ...dor(7), 'g1', 'g2', 'p1']);
+    expect(r.dormantLeft).toBe(13);
+    expect(q(rev(40), bl(5), dr(5), 15, none, dor(20)).dormantLeft).toBe(20);
+  });
+  it('gaffe nouvelle = carte d’erreur sans tentative ; tentée puis ratée : une révision', () => {
+    const fresh = { kind: 'mistake' as CardKind, attempts: [], due: '2026-11-29' };
+    expect([isFreshBlunder(fresh), isNewCard(fresh)]).toEqual([true, true]);
+    expect(isFreshBlunder({ ...fresh, attempts: tried })).toBe(false);
+    expect(isFreshBlunder({ ...fresh, kind: undefined })).toBe(true);           // anciennes cartes sans type
+    expect(isFreshBlunder({ ...fresh, kind: 'threat' })).toBe(false);           // « Lis la menace » : inchangé
+    expect(isNewCard({ kind: 'drill', attempts: [], due: '2026-11-29' })).toBe(false);   // position apprise en leçon
+  });
+  it('gaffes nouvelles déjà présentées : première tentative datée d’aujourd’hui', () => {
+    const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 10).getTime();
+    const cs = [
+      { kind: 'mistake' as CardKind, attempts: [{ date: at(2026, 12, 1), uci: 'a', ok: false }, { date: at(2026, 12, 1), uci: 'b', ok: true }] },
+      { kind: 'mistake' as CardKind, attempts: [{ date: at(2026, 11, 20), uci: 'a', ok: false }, { date: at(2026, 12, 1), uci: 'b', ok: true }] },
+      { kind: 'threat' as CardKind, attempts: [{ date: at(2026, 12, 1), uci: 'a', ok: true }] },
+      { kind: 'mistake' as CardKind, attempts: [] },
+    ];
+    expect(blundersShownToday(cs, '2026-12-01')).toBe(1);
+  });
+  it('ordre des gaffes nouvelles : gaffes avant erreurs, motifs prioritaires, partie récente, perte forte', () => {
+    type B = { id: string; severity: 'blunder' | 'mistake'; drop: number; createdAt: number; motif?: string; date: number };
+    const b = (id: string, severity: B['severity'], motif: string | undefined, date: number, drop: number): B => ({ id, severity, drop, createdAt: 0, motif, date });
+    const cs = [b('err', 'mistake', 'piece-en-prise', 9, 90), b('autre-recent', 'blunder', 'gain-rate', 9, 30), b('prise-ancienne', 'blunder', 'piece-en-prise', 1, 20),
+      b('sans-motif', 'blunder', undefined, 5, 40), b('menace-recente', 'blunder', 'menace-ignoree', 8, 25), b('menace-recente-forte', 'blunder', 'menace-ignoree', 8, 60)];
+    const out = orderFreshBlunders(cs, (c) => ({ motif: c.motif as never, gameDate: c.date }), ['piece-en-prise', 'menace-ignoree']).map((c) => c.id);
+    expect(out).toEqual(['menace-recente-forte', 'menace-recente', 'prise-ancienne', 'autre-recent', 'sans-motif', 'err']);
   });
 });

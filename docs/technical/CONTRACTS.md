@@ -107,17 +107,23 @@ Règles :
 `src/openings.ts`, pour la tuile Révision (Entraînement) et la séance du jour.
 
 ```ts
-reviewCounts(): Promise<{ today: number; waiting: number; threat: number; dormant: number }>
+reviewCounts(): Promise<{ today: number; waiting: number; threat: number; dormant: number; reserve: number }>
 ```
 
 - `today` : cartes de la Révision aujourd'hui (hors « Lis la menace ») ;
 - `threat` : positions de « Lis la menace » aujourd'hui (au plus 5) ;
-- `waiting` : cartes « en attente » des jours suivants, **sans** les cartes mises de côté ;
-- `dormant` : cartes mises de côté (`Card.dormantAt`, retard de plus de 30 jours) qui ne reviennent pas aujourd'hui ; 0 avec
-  « sans limite ».
+- `waiting` : révisions « à réviser ensuite » (cartes déjà tentées, ou apprises en leçon, échues et pas dans la file du
+  jour), **sans** les nouvelles ni les cartes mises de côté (P2-19) ;
+- `reserve` : nouvelles en réserve, hors file du jour : gaffes jamais tentées et positions de répertoire jamais présentées
+  des ouvertures actives (P2-19) ;
+- `dormant` : cartes mises de côté (`Card.dormantAt`, cartes déjà tentées en retard de plus de 30 jours) qui ne reviennent
+  pas aujourd'hui ; 0 avec « sans limite ».
 
-Règle (D-019) : une carte en retard de plus de 30 jours reçoit `dormantAt`, sans autre changement. Elle revient les jours
-où la file est sous le plafond, après les 2 places réservées aux nouvelles positions et les cartes échues. Toute écriture
+File du jour sous le plafond (D-020, `dailyQueue`) : 1 gaffe nouvelle et 1 position nouvelle garanties, les révisions,
+d'autres nouvelles jusqu'à 2 gaffes et 1 position dans la journée, puis les cartes mises de côté.
+
+Règle (D-019, modifiée par D-020) : une carte déjà tentée en retard de plus de 30 jours reçoit `dormantAt`, sans autre
+changement. Elle revient les jours où il reste de la place après les nouvelles et les révisions. Toute écriture
 qui change son échéance efface `dormantAt`. Fonctions pures : `isLongOverdue`, `isDormant`, `dormancyChanges`,
-`takeToday`, `splitToday` (`src/lib/dailyPlan.ts`). Tests : `src/lib/dailyPlan.test.ts`, `src/reviewQueue.test.ts`,
+`isFreshBlunder`, `blundersShownToday`, `orderFreshBlunders`, `dailyQueue`, `splitThreat` (`src/lib/dailyPlan.ts`). Tests : `src/lib/dailyPlan.test.ts`, `src/reviewQueue.test.ts`,
 `src/db.test.ts`, `src/dbMigration.test.ts`.

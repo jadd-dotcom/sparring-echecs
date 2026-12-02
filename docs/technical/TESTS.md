@@ -1,6 +1,6 @@
 # Tests automatiques
 
-Mis à jour le 30/11/2026 (P2-17).
+Mis à jour le 01/12/2026 (P2-19).
 
 ## Contrôle `build` (CI)
 
@@ -108,3 +108,13 @@ annotées. La vérification est plus stricte qu'avant : toutes les réponses sai
 - Retour arrière réel, vérifié une fois hors CI : nouvelle version, puis build de `main` sur la même origine et le même
   profil de navigateur, puis de nouveau la nouvelle version. Le build de `main` relit les cartes à l'identique et les
   affiche comme échues ; une carte qu'il révise reprend le cycle normal au retour.
+
+## Dosage des nouvelles cartes (P2-19)
+
+- Unitaires (`src/lib/dailyPlan.test.ts`) : aucune révision, révisions au-dessus du plafond (les 2 garanties passent),
+  plus de gaffes nouvelles que de places, aucune gaffe nouvelle, aucune position nouvelle, 3 nouvelles déjà présentées,
+  ordre des gaffes nouvelles, carte jamais tentée jamais mise de côté.
+- Base simulée (`src/reviewQueue.test.ts`) : mêmes cas sur IndexedDB ; carte tentée puis ratée devenue révision ; « sans
+  limite » ; base de 838 cartes comme l'export du 01/12/2026 : nombre et champs identiques avant et après le premier
+  calcul de la file.
+- Tuile Révision (quatre nombres) et texte de Réglages : `tests/today.cjs`.

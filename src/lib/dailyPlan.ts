@@ -1,8 +1,9 @@
-// Plan du jour (fonctions pures) : plafond de la révision (10 / 15 / 25 / sans limite) avec priorités — d'abord les
-// cartes des motifs de mon objectif, puis « Lis la menace », puis le reste ; à rang égal, les cartes devenues dues le plus
-// récemment d'abord —, 2 places par jour pour de nouvelles positions de répertoire, et les 5 étapes de la séance du jour
-// (échauffement, un piège, Lis la menace, révision, une partie contre Maia). Les cartes en retard de plus de 30 jours
-// sont mises de côté et ne reviennent que les jours où il reste de la place (P2-17, D-019).
+// Plan du jour (fonctions pures) : plafond de la révision (10 / 15 / 25 / sans limite). Dans le plafond : 1 gaffe nouvelle
+// et 1 position de répertoire nouvelle garanties, puis les révisions par priorité — d'abord les cartes des motifs de mon
+// objectif, puis « Lis la menace », puis le reste ; à rang égal, les cartes devenues dues le plus récemment d'abord —, puis
+// d'autres nouvelles jusqu'à 3 par jour (2 gaffes, 1 position), puis les cartes mises de côté (P2-19, D-020). Les cartes
+// déjà tentées en retard de plus de 30 jours sont mises de côté (P2-17, D-019). Et les 5 étapes de la séance du jour
+// (échauffement, un piège, Lis la menace, révision, une partie contre Maia).
 import type { Card } from '../db';
 import { addDays, dayKey } from './srs';
 import type { Motif } from './report/motifs';
@@ -24,8 +25,12 @@ const isFresh = (c: Pick<Card, 'due'>) => c.due === FRESH_DUE;
 /** Retard au-delà duquel une carte est mise de côté : plus de 30 jours (30 jours exactement : non). */
 export const DORMANT_AFTER_DAYS = 30;
 
-/** Échéance dépassée de plus de 30 jours. Une nouvelle position de répertoire jamais présentée ne l'est jamais. */
-export const isLongOverdue = (c: Pick<Card, 'due'>, today: string) => !isFresh(c) && c.due < addDays(today, -DORMANT_AFTER_DAYS);
+/**
+ * Carte déjà tentée dont l'échéance est dépassée de plus de 30 jours. Une carte jamais tentée (gaffe nouvelle, nouvelle
+ * position de répertoire, position apprise en leçon) n'est jamais mise de côté (P2-19).
+ */
+export const isLongOverdue = (c: Pick<Card, 'due' | 'attempts'>, today: string) =>
+  !isFresh(c) && c.attempts.length > 0 && c.due < addDays(today, -DORMANT_AFTER_DAYS);
 
 /** Carte mise de côté (`dormantAt` renseigné). */
 export const isDormant = (c: Pick<Card, 'dormantAt'>) => typeof c.dormantAt === 'number';
@@ -35,7 +40,7 @@ export const isDormant = (c: Pick<Card, 'dormantAt'>) => typeof c.dormantAt === 
  * cartes marquées qui ne sont plus en retard de plus de 30 jours (révisées entre-temps, par exemple par une version
  * précédente de l'appli qui ignore `dormantAt`) : on efface leur marque.
  */
-export function dormancyChanges<T extends Pick<Card, 'due' | 'dormantAt'>>(cards: T[], today: string): { mark: T[]; wake: T[] } {
+export function dormancyChanges<T extends Pick<Card, 'due' | 'dormantAt' | 'attempts'>>(cards: T[], today: string): { mark: T[]; wake: T[] } {
   return {
     mark: cards.filter((c) => !isDormant(c) && isLongOverdue(c, today)),
     wake: cards.filter((c) => isDormant(c) && !isLongOverdue(c, today)),
@@ -73,9 +78,6 @@ export function prioritize<T extends Pick<Card, 'kind' | 'due' | 'createdAt' | '
   ];
 }
 
-/** Nouvelles positions de répertoire réservées chaque jour sous le plafond, même quand des cartes échues attendent. */
-export const RESERVED_NEW_DRILL = 2;
-
 /**
  * Nouvelles positions à présenter : à tour de rôle entre les ouvertures (une position de chacune, puis on recommence),
  * chacune dans son ordre d'apprentissage ; d'abord l'ouverture qui a le moins de positions déjà présentées. Ainsi les deux
@@ -97,38 +99,95 @@ export const allowance = (cap: number, done: number) => (cap === 0 ? Infinity : 
 /** Étape « Lis la menace » de la séance : au plus 5 positions par jour. */
 export const THREAT_STEP_MAX = 5;
 
+// ---------------------------------------------------------------- nouvelles cartes (P2-19, D-020)
+
+/** Nouvelles cartes par jour sous le plafond : 2 gaffes et 1 position de répertoire, 3 au plus. */
+export const DAILY_NEW = { blunder: 2, drill: 1 } as const;
+/** Nouvelles garanties chaque jour, même quand les révisions rempliraient le plafond. */
+export const GUARANTEED_NEW = { blunder: 1, drill: 1 } as const;
+
+/** Carte de gaffe (carte d'erreur d'une partie) jamais tentée : une « nouvelle », en réserve. */
+export const isFreshBlunder = (c: Pick<Card, 'kind' | 'attempts'>) => (c.kind ?? 'mistake') === 'mistake' && c.attempts.length === 0;
+/** Nouvelle position de répertoire, jamais présentée. */
+export const isFreshDrill = (c: Pick<Card, 'due'>) => isFresh(c);
+/** Carte nouvelle (gaffe jamais tentée ou position jamais présentée) : elle n'est jamais une révision. */
+export const isNewCard = (c: Pick<Card, 'kind' | 'attempts' | 'due'>) => isFreshDrill(c) || isFreshBlunder(c);
+
 /**
- * Cartes du jour sous le plafond `left` : `reserve` places vont d'abord aux nouvelles positions de répertoire (s'il y en
- * a), le reste aux cartes échues dans l'ordre de priorité, puis les places libres aux cartes mises de côté (retour,
- * P2-17), puis encore aux nouvelles positions. Sans limite (`left` = Infinity) : toutes les cartes, comme avant.
+ * Gaffes nouvelles déjà présentées aujourd'hui, déduites des tentatives : cartes d'erreur dont la première tentative date
+ * d'aujourd'hui (elles étaient nouvelles ce matin). Aucune clé de réglage en plus.
  */
-export function takeToday<T>(all: T[], left: number, reserve: number, isNew: (c: T) => boolean, dormant: (c: T) => boolean = () => false): T[] {
-  if (left === Infinity) return all;
-  const fresh = all.filter(isNew);
-  const due = all.filter((c) => !isNew(c) && !dormant(c));
-  const back = all.filter((c) => !isNew(c) && dormant(c));
-  const kept = Math.max(0, Math.min(reserve, fresh.length, left));
-  const nDue = Math.min(due.length, left - kept);
-  const nBack = Math.min(back.length, left - kept - nDue);
-  const nFresh = Math.min(fresh.length, left - nDue - nBack);
-  return [...due.slice(0, nDue), ...back.slice(0, nBack), ...fresh.slice(0, nFresh)];
+export function blundersShownToday(cards: Pick<Card, 'kind' | 'attempts'>[], today = dayKey()): number {
+  return cards.filter((c) => (c.kind ?? 'mistake') === 'mistake' && c.attempts.length > 0
+    && dayKey(new Date(Math.min(...c.attempts.map((a) => a.date)))) === today).length;
+}
+
+/** Ce qu'on sait d'une gaffe nouvelle par sa partie : motif (analyse de la partie, s'il est enregistré) et date. */
+export interface BlunderInfo { motif?: Motif; gameDate?: number }
+
+/**
+ * Ordre des gaffes nouvelles : les gaffes avant les simples erreurs (cartes d'avant P2-08) ; puis les motifs prioritaires
+ * (objectif actif et sécurité des pièces) ; puis les parties les plus récentes ; puis la perte la plus forte ; puis la
+ * carte créée le plus récemment. Sans motif connu, la carte passe après celles d'un motif prioritaire.
+ */
+export function orderFreshBlunders<T extends Pick<Card, 'severity' | 'drop' | 'createdAt'>>(cards: T[], info: (c: T) => BlunderInfo, priorityMotifs: readonly Motif[]): T[] {
+  const key = (c: T) => {
+    const i = info(c);
+    return { sev: c.severity === 'blunder' ? 0 : 1, motif: i.motif && priorityMotifs.includes(i.motif) ? 0 : 1, date: i.gameDate ?? c.createdAt };
+  };
+  const keys = new Map(cards.map((c) => [c, key(c)]));
+  return [...cards].sort((a, b) => {
+    const ka = keys.get(a)!, kb = keys.get(b)!;
+    return ka.sev - kb.sev || ka.motif - kb.motif || kb.date - ka.date || b.drop - a.drop || b.createdAt - a.createdAt;
+  });
+}
+
+export interface DailyQueueInput<T> {
+  /** Révisions échues (déjà triées par priorité), hors cartes mises de côté. */
+  reviews: T[];
+  /** Cartes mises de côté (triées), qui reviennent s'il reste de la place. */
+  dormant: T[];
+  /** Gaffes nouvelles disponibles (triées, `orderFreshBlunders`). */
+  blunders: T[];
+  /** Nouvelles positions de répertoire disponibles (triées, `interleaveFresh`). */
+  drills: T[];
+  /** Places restantes aujourd'hui sous le plafond (fini). */
+  left: number;
+  /** Nouvelles déjà présentées aujourd'hui. */
+  shown: { blunder: number; drill: number };
 }
 
 /**
- * Cartes du jour (déjà triées par priorité) : celles que permet le plafond `left`, dont `reserveNew` nouvelles positions
- * de répertoire. L'étape « Lis la menace » en prend au plus 5 (moins celles déjà revues aujourd'hui) ; la Révision a les
- * autres, sans recompter ces positions. Le reste attend les jours suivants : `waiting` (« en attente ») sans les cartes
- * mises de côté, comptées à part dans `dormant`.
+ * File du jour sous le plafond (D-020) :
+ * 1. 1 gaffe nouvelle et 1 position nouvelle garanties (si la journée n'en a pas encore vu), dans les places restantes ;
+ * 2. les révisions, dans l'ordre reçu ;
+ * 3. s'il reste de la place, d'autres nouvelles jusqu'à 2 gaffes et 1 position dans la journée ; un type absent laisse sa
+ *    place aux révisions, jamais à l'autre type ;
+ * 4. s'il reste encore de la place, les cartes mises de côté.
+ * Ordre de présentation : révisions, mises de côté, gaffes nouvelles, position nouvelle.
  */
-export function splitToday<T extends Pick<Card, 'kind' | 'dormantAt'>>(all: T[], left: number, threatDoneToday: number, reserveNew = 0,
-  isNew: (c: T) => boolean = (c) => (c as { due?: string }).due === FRESH_DUE): { threat: T[]; revise: T[]; waiting: number; dormant: number } {
-  const today = takeToday(all, left, reserveNew, isNew, isDormant);
+export function dailyQueue<T>(q: DailyQueueInput<T>): { today: T[]; reviewsLeft: number; dormantLeft: number; newTaken: number } {
+  let room = Math.max(0, q.left);
+  const take = (want: number, have: number) => { const n = Math.max(0, Math.min(want, have, room)); room -= n; return n; };
+  const quotaB = Math.max(0, DAILY_NEW.blunder - q.shown.blunder);
+  const quotaD = Math.max(0, DAILY_NEW.drill - q.shown.drill);
+  const gB = take(Math.min(quotaB, GUARANTEED_NEW.blunder - q.shown.blunder), q.blunders.length);
+  const gD = take(Math.min(quotaD, GUARANTEED_NEW.drill - q.shown.drill), q.drills.length);
+  const nRev = take(q.reviews.length, q.reviews.length);
+  const eB = take(quotaB - gB, q.blunders.length - gB);
+  const eD = take(quotaD - gD, q.drills.length - gD);
+  const nBack = take(q.dormant.length, q.dormant.length);
+  return {
+    today: [...q.reviews.slice(0, nRev), ...q.dormant.slice(0, nBack), ...q.blunders.slice(0, gB + eB), ...q.drills.slice(0, gD + eD)],
+    reviewsLeft: q.reviews.length - nRev, dormantLeft: q.dormant.length - nBack, newTaken: gB + eB + gD + eD,
+  };
+}
+
+/** L'étape « Lis la menace » prend au plus 5 positions de la file du jour (moins celles déjà revues) ; la Révision a les autres. */
+export function splitThreat<T extends Pick<Card, 'kind'>>(today: T[], threatDoneToday: number): { threat: T[]; revise: T[] } {
   const threat = today.filter((c) => c.kind === 'threat').slice(0, Math.max(0, THREAT_STEP_MAX - threatDoneToday));
   const inThreat = new Set(threat);
-  const taken = new Set(today);
-  const rest = all.filter((c) => !taken.has(c));
-  const dormant = rest.filter((c) => !isNew(c) && isDormant(c)).length;
-  return { threat, revise: today.filter((c) => !inThreat.has(c)), waiting: rest.length - dormant, dormant };
+  return { threat, revise: today.filter((c) => !inThreat.has(c)) };
 }
 
 // ---------------------------------------------------------------- séance du jour
