@@ -1,6 +1,6 @@
 # État du chantier
 
-Mis à jour le 30/11/2026.
+Mis à jour le 02/12/2026.
 
 ## Phase en cours
 Phase 2B — Conception : en cours. Les phases 1 et 2A (réparations P2-01 à P2-06) sont closes. Les audits P1-01 et P1-03
@@ -48,9 +48,13 @@ rétablies, règle sur les briefs sans identifiant ajoutée (D-012). Revue : [RE
 | #40 | Brief, étape 6 : captures (`docs/captures/`, 3 défauts d'affichage relevés, non corrigés). |
 
 ## Mission en cours
+P2-20 — Habillage Sobre de l’écran de partie (Codex). Liserés, coups, commandes et trait s’appuient sur Ardoise. Les
+messages coupés en portrait iPad s’affichent à côté du retour « Jouer ». [Captures et mesures](../design/p2-20/VALIDATION.md)
+soumises au propriétaire.
+
 P2-18 — Habillage Sobre (Codex). Les huit tuiles d’Entraînement adoptent les panneaux et les icônes de la séance.
 Aujourd’hui ajuste la hauteur des cartes en paysage, distingue le prochain palier Rapid des paliers atteints et nomme le
-« Niveau interne ». [Captures et vérifications](../design/p2-18/VALIDATION.md) soumises au propriétaire.
+« Niveau interne ». [Captures et vérifications](../design/p2-18/VALIDATION.md) soumises au propriétaire. PR #60 fusionnée dans `main`.
 
 P2-08 — File de révision (M2 et M4, D-017) fusionnée dans `main` (PR #50). Vérification sur l’iPad du propriétaire à consigner.
 
@@ -81,11 +85,11 @@ La PR #59 a depuis été fusionnée dans `main` (`5d3b113`).
 P2-19 — Dosage des cartes de gaffe nouvelles (Claude Code, D-020, remplace D-017). Une gaffe jamais tentée est une
 nouvelle, en réserve ; chaque jour 1 gaffe et 1 position garanties, puis les révisions, puis une 2e gaffe s'il reste de la
 place. Aucune carte existante réécrite. PR « P2-19 : dosage des cartes de gaffe nouvelles », soumise à validation.
-La PR #59 a depuis été fusionnée dans `main` (`5d3b113`).
+La PR #61 a depuis été fusionnée dans `main` (`9262c63`).
 
 ## Blocages
 Aucun.
 
 ## Prochaine étape
-Revue par le propriétaire de la PR P2-18 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) est
+Revue par le propriétaire de la PR P2-20 et des captures de l’application. La mise de côté des cartes très en retard (M3, D-014) est
 réalisée en P2-17 ; la réactivation par le motif et le bouton « réactiver » restent à faire. Travail des PR #35 à #40 conservé (D-011).

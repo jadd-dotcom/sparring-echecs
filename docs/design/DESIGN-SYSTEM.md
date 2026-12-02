@@ -18,7 +18,9 @@ La carte **Prochaine étape** montre le libellé et le détail déjà fournis pa
 
 **Ma progression** affiche le classement Chess.com Rapid, sa date, les six paliers et l’évolution avec l’âge réel de la partie de comparaison lorsqu’elle existe. Sans partie Rapid, la carte donne accès aux réglages d’import et présente les paliers neutres. Sous 500, elle donne les points restants sans barre. Entre deux paliers, la barre utilise la valeur du contrat. À partir de 1 800, elle signale que tous les paliers sont atteints. Le prochain palier est marqué d’un losange creux et chaque palier atteint d’un cercle plein coché. Leurs états restent lisibles par les lecteurs d’écran. L’en-tête nomme séparément le « Niveau interne ». [Contrat Rapid](../technical/CONTRACTS.md#classement-chesscom-rapid-et-paliers-p2-13)
 
-En **Entraînement**, la tuile est un bouton entier avec un liseré d’un pixel, une icône encadrée comme dans la séance, un titre, un sous-titre et un chevron. La grille utilise deux colonnes à partir de 700 px. En dessous, les tuiles s’empilent. Le sous-titre revient à la ligne selon la place et la tuile s’agrandit si besoin. La tuile Révision garde les nombres du jour, en attente et mis de côté dans le texte fourni par l’écran.
+En **Entraînement**, la tuile est un bouton entier avec un liseré d’un pixel, une icône encadrée comme dans la séance, un titre, un sous-titre et un chevron. La grille utilise deux colonnes à partir de 700 px. En dessous, les tuiles s’empilent. Le sous-titre revient à la ligne selon la place et la tuile s’agrandit si besoin. La tuile Révision garde les nombres du jour, à réviser ensuite, en réserve et mis de côté dans le texte fourni par l’écran.
+
+En **Partie**, les lignes des joueurs, l’historique des coups et les commandes reçoivent un liseré intérieur sur les surfaces Ardoise. Le coup sélectionné utilise `--accent` et `--accent-ink`. Le texte du trait reprend l’accent. Les coups et leurs commandes de navigation offrent des cibles d’au moins 44 × 44 px. Abandonner utilise les couleurs de danger et reste soumis à confirmation. Sur iPad portrait, le chargement et les retours utilisent l’espace libre à droite du retour « Jouer ». En paysage, ils restent sous les commandes.
 
 ## Entrée de menu
 
@@ -28,4 +30,4 @@ Le menu reste en bas en portrait. En paysage à partir de 600 px, la page réser
 
 ## Vérification
 
-Vérifier la disposition avec les deux thèmes, les paliers Rapid aux limites, les sous-titres longs dans les tuiles, la présence de texte long dans l’objectif et l’accès au dernier contenu dans chaque orientation. La Partie garde les mesures de référence de P2-10. [Validation de P2-14](p2-14/VALIDATION.md) · [Validation de P2-18](p2-18/VALIDATION.md)
+Vérifier la disposition avec les deux thèmes, les paliers Rapid aux limites, les sous-titres longs dans les tuiles, la présence de texte long dans l’objectif et l’accès au dernier contenu dans chaque orientation. La Partie garde les mesures de référence de P2-10. [Validation de P2-14](p2-14/VALIDATION.md) · [Validation de P2-18](p2-18/VALIDATION.md) · [Validation de P2-20](p2-20/VALIDATION.md)

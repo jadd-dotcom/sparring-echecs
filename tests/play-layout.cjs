@@ -83,12 +83,13 @@ async function snapshot(page) {
       titreAssistance: rows('.assist > p'),
       assistance: rows('.assist > .row button'),
       noteAnnulation: rows('.side-col > p'),
+      retours: rows('.game-feedback .notice'),
       scrollPage: document.scrollingElement.scrollHeight - innerHeight,
       scrollInterne: [...document.querySelectorAll('.app *')].filter((el) =>
         /^(auto|scroll)$/.test(getComputedStyle(el).overflowY) && el.scrollHeight - el.clientHeight > 1)
         .map((el) => ({ classe: el.className, hauteur: el.clientHeight })),
       coupsTotal: history.querySelectorAll('.mv').length,
-      minCible: Math.min(...[...history.querySelectorAll('.mv')].map((el) => rect(el).height)),
+      minCible: Math.min(...[...history.querySelectorAll('.mv')].map((el) => Math.min(rect(el).width, rect(el).height))),
       decalageCoup: active ? Math.abs((rect(active).left + rect(active).right - rect(history).left - rect(history).right) / 2) : null,
       cotePiece: rect(board.querySelector('.piece-img')).width,
     };
@@ -156,6 +157,16 @@ async function snapshot(page) {
             && oneRow(withAid.assistance) && visible(withAid.assistance) && visible(withAid.actions)
             && withAid.scrollInterne.every((pane) => pane.hauteur >= 200 && pane.classe.includes('game-moves')),
           `${device} · le résultat de l’aide laisse le plateau et les boutons dégagés`);
+          if (device === 'ipad') {
+            await page.getByRole('button', { name: /Proposer nulle/ }).tap();
+            await page.getByRole('status').filter({ hasText: 'Maia refuse : trop tôt dans la partie.' }).waitFor();
+            const withNotice = await snapshot(page);
+            const notice = withNotice.retours[0];
+            assert(visible(withNotice.retours) && notice.x >= m.retour[0].x + m.retour[0].w
+              && notice.y + notice.h <= board.y
+              && ['plateau', 'actions', 'assistance'].every((key) => JSON.stringify(withNotice[key]) === JSON.stringify(withAid[key])),
+            'iPad portrait · refus de nulle visible à côté du retour, plateau et commandes à la même place');
+          }
         }
         if (isPortrait && name === '60-coups') {
           await page.locator('.moves .mv').nth(59).tap();

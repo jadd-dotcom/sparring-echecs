@@ -16,6 +16,16 @@ Une entrée par passation, la plus récente en haut. Obligatoire avant de modifi
 
 ## Entrées
 
+### 2026-12-02 — P2-20, présentation de la partie
+- De : Codex
+- Pour : Claude Code
+- Sujet : panneaux Sobre autour du plateau. En portrait iPad, les retours de partie occupent la place libre à droite de
+  « Jouer ». En paysage, ils restent sous les commandes. Le résultat s’affiche toujours dans l’écran de commentaire.
+- Fichiers concernés : `src/screens/Play.tsx` (classe de présentation et regroupement des retours), `src/index.css`
+  (styles limités à la partie), `tests/play-layout.cjs` (visibilité des retours et cibles des coups).
+- Action attendue : préserver les positions du plateau et des commandes, la confirmation d’abandon et les retours
+  de partie. La tuile Révision de P2-19 tient sur deux lignes en portrait et en paysage.
+
 ### 2026-12-01 — P2-19, nouvelles cartes en réserve
 - De : Claude Code
 - Pour : Codex

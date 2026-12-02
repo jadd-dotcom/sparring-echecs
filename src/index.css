@@ -492,6 +492,44 @@ details > summary { cursor: pointer; min-height: 48px; display: flex; align-item
 .game-play .assist :is(.threat-result, [data-testid="threat-busy"]) { order: 1; flex: 1 0 100%; }
 .game-play .assist .threat-result { padding: 8px 12px; margin: 2px 0 4px; background: var(--surface); border-radius: 12px; }
 
+/* Habillage Sobre de la partie. Les liserés intérieurs gardent les rectangles des commandes. */
+.game-play :is(.game-heading, .game-player, .game-moves, .modal-box, .assist .threat-result, .game-feedback > .card) {
+  background: var(--surface); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--sobre-line);
+}
+.game-play .game-context .game-unrated { color: var(--muted); }
+.game-play .avatar { box-shadow: inset 0 0 0 1px var(--sobre-line); }
+.game-play .game-player > .muted { color: var(--accent); }
+.game-play :is(.game-history, .actions, .assist) button {
+  background: var(--surface-2); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--sobre-line);
+}
+.game-play .game-moves .mv { min-width: 44px; }
+.game-play .game-moves .mv.active, .game-play .movenav button.primary {
+  background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-edge);
+}
+.game-play .actions .danger {
+  background: var(--danger-fill); color: var(--danger-text); box-shadow: inset 0 0 0 1px var(--danger-edge);
+}
+.game-play button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.game-play .game-feedback { display: contents; }
+.game-play .game-feedback > .card { flex: none; }
+@media (orientation: portrait) {
+  .game-play .game-feedback > .card { order: 6; }
+}
+/* En portrait iPad, les retours utilisent l’espace libre à droite du bouton Jouer. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .app.fit:has(> main > .game-play) { position: relative; }
+  .game-play .game-feedback:not(:empty) {
+    position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-end: 16px;
+    display: grid; gap: 3px; max-inline-size: calc(100% - 112px); padding: 6px 10px;
+    background: var(--surface); border-radius: 8px; box-shadow: inset 0 0 0 1px var(--sobre-line);
+  }
+  .game-play .game-feedback > .card {
+    padding: 0; margin: 0; background: transparent; box-shadow: none; font-size: .87rem; line-height: 1.25;
+  }
+  .game-play .game-feedback .progress { height: 4px; margin-block-start: 3px; }
+}
+
 @media (max-width: 520px), (orientation: landscape) {
   .game-play .assist > .row > .contents > button { flex-grow: 1.4; }
 }
